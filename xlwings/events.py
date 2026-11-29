@@ -18,6 +18,9 @@ _F = TypeVar("_F", bound=Callable[..., Any])
 #: Runs once per Python runtime activation, after the workbook code has imported.
 RUNTIME_STARTUP = "runtime.startup"
 
+#: Runs when cells on a worksheet change, e.g. when a value is entered or a row is deleted.
+WORKSHEET_CHANGED = "worksheet.changed"
+
 #: Attribute that holds a handler's triggers, a list of `{"event", "options"}` dicts.
 HANDLER_ATTRIBUTE = "__xlon__"
 
@@ -31,10 +34,13 @@ class Event:
     Attributes:
         name: The normalized event name, e.g. `"runtime.startup"`.
         sheet: Name of the sheet the event refers to, if any.
-        address: Address the event refers to, if any. For coalesced events, the union of their addresses.
+        address: Address the event refers to, if any. For coalesced events, the comma-separated union of their addresses, e.g. `"B2,B5:B6"`.
         source: `"local"` or `"remote"` (coauthor), if the event reports it.
         count: Number of raw events coalesced into this one.
         stale: `True` if the event waited long before the handler ran.
+        change_type: For `worksheet.changed`, the kind of change, e.g. `"range_edited"` or `"row_inserted"`.
+        before: For `worksheet.changed` on a single cell, the value before the change.
+        after: For `worksheet.changed` on a single cell, the value after the change.
         raw: The event arguments as reported by the runtime, for fields that aren't normalized.
     """
 
@@ -44,6 +50,9 @@ class Event:
     source: str | None = None
     count: int = 1
     stale: bool = False
+    change_type: str | None = None
+    before: Any = None
+    after: Any = None
     raw: dict[str, Any] = field(default_factory=dict)
 
 
