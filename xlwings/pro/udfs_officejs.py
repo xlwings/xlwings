@@ -1018,6 +1018,29 @@ def _script_uses_book_async(func) -> bool:
     return _book_param_hint(func) is xw.BookAsync
 
 
+def _check_event_params_optional(func):
+    """Raise if a script has an `xw.Event` parameter without a default.
+
+    Manual runs have no event and inject `None`, so a required event parameter could
+    never be satisfied. Checked at decoration, so a handler stacked with `@xw.script`
+    fails at import (and shows up as a Problem) instead of on the first manual run.
+    """
+    try:
+        type_hints = get_type_hints(inspect.unwrap(func))
+        params = inspect.signature(func).parameters
+    except Exception:
+        # Same fallback as _book_param_hint: bad annotations don't crash decoration.
+        return
+    for param in params.values():
+        hint = _unwrap_optional_hint(type_hints.get(param.name))
+        if hint is xw.Event and param.default is inspect.Parameter.empty:
+            raise XlwingsError(
+                f"@script '{func.__name__}': the parameter '{param.name}' is "
+                "annotated 'xw.Event' but has no default. Manual runs have no "
+                f"event, so declare it as '{param.name}: xw.Event | None = None'."
+            )
+
+
 @overload
 def script(f: _F) -> _F:
     ...
@@ -1119,6 +1142,7 @@ def script(
             )
         # Precedence: deprecated lazy= if given, else the annotation, else sync.
         lazy_value = args_lazy if args_lazy is not None else annotation_lazy
+        _check_event_params_optional(func)
 
         @wraps(func)
         async def wrapper(*args, **kwargs):
@@ -1212,8 +1236,9 @@ async def custom_scripts_call(
     With `return_result=True`, returns `(book, result)` instead, where `result` is
     the script's return value (`None` if it doesn't return anything).
     """
-    if typehint_to_value is None:
-        typehint_to_value = {}
+    # A parameter annotated xw.Event receives the triggering event, which only an
+    # event handler run provides (via typehint_to_value); manual runs inject None.
+    typehint_to_value = {xw.Event: None, **(typehint_to_value or {})}
     if args is None:
         args = []
     func = getattr(module, script_name)
