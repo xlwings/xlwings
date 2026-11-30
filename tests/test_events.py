@@ -44,6 +44,8 @@ def _make_module(**funcs):
 def test_public_names():
     assert xw.events.RUNTIME_STARTUP == "runtime.startup"
     assert xw.events.WORKSHEET_CHANGED == "worksheet.changed"
+    assert xw.events.WORKSHEET_CALCULATED == "worksheet.calculated"
+    assert xw.events.TABLE_SELECTION_CHANGED == "table.selection_changed"
     assert xw.Event is xw.events.Event
     assert xw.on is xw.events.on
     for name in ("Event", "events", "on"):
@@ -60,6 +62,7 @@ def test_event_defaults_and_frozen():
     assert event.change_type is None
     assert event.before is None
     assert event.after is None
+    assert event.table is None
     assert event.raw == {}
     with pytest.raises(dataclasses.FrozenInstanceError):
         event.name = "other"

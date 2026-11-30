@@ -18,8 +18,74 @@ _F = TypeVar("_F", bound=Callable[..., Any])
 #: Runs once per Python runtime activation, after the workbook code has imported.
 RUNTIME_STARTUP = "runtime.startup"
 
+#: Runs when the workbook is activated, e.g. when switching back to its window.
+WORKBOOK_ACTIVATED = "workbook.activated"
+
+#: Runs when the selection changes on any sheet.
+WORKBOOK_SELECTION_CHANGED = "workbook.selection_changed"
+
+#: Runs when a sheet is activated.
+WORKSHEET_ACTIVATED = "worksheet.activated"
+
+#: Runs when a sheet is deactivated.
+WORKSHEET_DEACTIVATED = "worksheet.deactivated"
+
+#: Runs when a sheet is added.
+WORKSHEET_ADDED = "worksheet.added"
+
+#: Runs when a sheet is deleted.
+WORKSHEET_DELETED = "worksheet.deleted"
+
 #: Runs when cells on a worksheet change, e.g. when a value is entered or a row is deleted.
 WORKSHEET_CHANGED = "worksheet.changed"
+
+#: Runs when a sheet has been recalculated.
+WORKSHEET_CALCULATED = "worksheet.calculated"
+
+#: Runs when the selection changes on a sheet.
+WORKSHEET_SELECTION_CHANGED = "worksheet.selection_changed"
+
+#: Runs when the format of cells changes, e.g. a fill color.
+WORKSHEET_FORMAT_CHANGED = "worksheet.format_changed"
+
+#: Runs when a formula changes in a cell that already had a formula.
+WORKSHEET_FORMULA_CHANGED = "worksheet.formula_changed"
+
+#: Runs when rows are sorted.
+WORKSHEET_ROW_SORTED = "worksheet.row_sorted"
+
+#: Runs when columns are sorted.
+WORKSHEET_COLUMN_SORTED = "worksheet.column_sorted"
+
+#: Runs when a cell is clicked with the mouse.
+WORKSHEET_SINGLE_CLICKED = "worksheet.single_clicked"
+
+#: Runs when rows are hidden or unhidden.
+WORKSHEET_ROW_HIDDEN_CHANGED = "worksheet.row_hidden_changed"
+
+#: Runs when a sheet is protected or unprotected.
+WORKSHEET_PROTECTION_CHANGED = "worksheet.protection_changed"
+
+#: Runs when a sheet is renamed.
+WORKSHEET_NAME_CHANGED = "worksheet.name_changed"
+
+#: Runs when a sheet is hidden or unhidden.
+WORKSHEET_VISIBILITY_CHANGED = "worksheet.visibility_changed"
+
+#: Runs when a sheet is moved to another position.
+WORKSHEET_MOVED = "worksheet.moved"
+
+#: Runs when a table is added.
+TABLE_ADDED = "table.added"
+
+#: Runs when a table is deleted.
+TABLE_DELETED = "table.deleted"
+
+#: Runs when cells of a table change.
+TABLE_CHANGED = "table.changed"
+
+#: Runs when the selection changes within a table.
+TABLE_SELECTION_CHANGED = "table.selection_changed"
 
 #: Attribute that holds a handler's triggers, a list of `{"event", "options"}` dicts.
 HANDLER_ATTRIBUTE = "__xlon__"
@@ -38,9 +104,10 @@ class Event:
         source: `"local"` or `"remote"` (coauthor), if the event reports it.
         count: Number of raw events coalesced into this one.
         stale: `True` if the event waited long before the handler ran.
-        change_type: For `worksheet.changed`, the kind of change, e.g. `"range_edited"` or `"row_inserted"`.
-        before: For `worksheet.changed` on a single cell, the value before the change.
-        after: For `worksheet.changed` on a single cell, the value after the change.
+        change_type: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, if the event reports it.
+        before: The value before the change, if the event reports it, e.g. the old cell value for `worksheet.changed` on a single cell, or the old name for `worksheet.name_changed`.
+        after: The value after the change, if the event reports it.
+        table: Name of the table the event refers to, for table events.
         raw: The event arguments as reported by the runtime, for fields that aren't normalized.
     """
 
@@ -53,6 +120,7 @@ class Event:
     change_type: str | None = None
     before: Any = None
     after: Any = None
+    table: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
 
