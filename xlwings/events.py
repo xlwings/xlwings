@@ -124,20 +124,21 @@ class Event:
 
     The runtime injects it into a parameter annotated with `xw.Event`. When a handler is also a script (`@xw.script`) and runs manually, there is no event and the parameter receives `None`, so annotate it as `event: xw.Event | None = None`.
 
-    Attributes:
-        name: The normalized event name, e.g. `"runtime.startup"`.
-        sheet: Name of the sheet the event refers to, if any.
-        address: Address the event refers to, if any. For coalesced events, the comma-separated union of their addresses, e.g. `"B2,B5:B6"`.
-        source: `"local"` or `"remote"` (coauthor), if the event reports it.
-        count: Number of raw events coalesced into this one.
-        stale: `True` if the event waited long before the handler ran.
-        change_type: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, or `"reply_added"` for `comment.changed`, if the event reports it.
-        before: The value before the change, if the event reports it, e.g. the old cell value for `worksheet.changed` on a single cell, or the old name for `worksheet.name_changed`.
-        after: The value after the change, if the event reports it.
-        table: Name of the table the event refers to, for table events.
-        chart: Name of the chart the event refers to, for chart events.
-        shape: Name of the shape the event refers to, for shape events.
-        raw: The event arguments as reported by the runtime, for fields that aren't normalized.
+    Its attributes are:
+
+    - `name`: The normalized event name, e.g. `"runtime.startup"`.
+    - `sheet`: Name of the sheet the event refers to, if any.
+    - `address`: Address the event refers to, if any. For coalesced events, the comma-separated union of their addresses, e.g. `"B2,B5:B6"`.
+    - `source`: `"local"` or `"remote"` (coauthor), if the event reports it.
+    - `count`: Number of raw events coalesced into this one.
+    - `stale`: `True` if the event waited long before the handler ran.
+    - `change_type`: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, or `"reply_added"` for `comment.changed`, if the event reports it.
+    - `before`: The value before the change, if the event reports it, e.g. the old cell value for `worksheet.changed` on a single cell, or the old name for `worksheet.name_changed`.
+    - `after`: The value after the change, if the event reports it.
+    - `table`: Name of the table the event refers to, for table events.
+    - `chart`: Name of the chart the event refers to, for chart events.
+    - `shape`: Name of the shape the event refers to, for shape events.
+    - `raw`: The event arguments as reported by the runtime, for fields that aren't normalized.
     """
 
     name: str
