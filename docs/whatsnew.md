@@ -2,6 +2,10 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
+## v0.37.14 (Nov 30, 2026)
+
+- xlwings Lite: added event handlers: decorate a function with {func}`@xw.on <xlwings.on>` to run it automatically when the Python runtime starts (`"runtime.startup"`) or when an Excel event occurs, e.g., `@xw.on("worksheet.changed", sheet="Inputs", range="B2:B20")`. Besides cell changes, there are events for selection changes, recalculation, sheets, tables, charts, comments, and shapes. The handler receives the event as {class}`xw.Event <xlwings.Event>`, and {mod}`xw.events <xlwings.events>` has constants for the event names. Stack it with {func}`@script <xlwings.script>` to also run the handler manually, which injects `None` for the event. See [Event handlers](https://lite.xlwings.org/event-handlers).
+
 ## v0.37.13 (Nov 28, 2026)
 
 - xlwings Lite: added {meth}`Book.officejs <xlwings.Book.officejs>` to use the Office.js Excel API directly from Python, for features that xlwings doesn't cover. Open a session with `async with book.officejs() as ctx:` and run your Office.js calls in Excel with `await ctx.sync()`, see [Office.js API](https://lite.xlwings.org/officejs).

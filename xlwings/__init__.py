@@ -229,6 +229,8 @@ else:
 
 
 # API
+from . import events
+from .events import Event, on
 from .main import (
     App,
     AutoFilter,
@@ -283,6 +285,7 @@ __all__ = (
     "ConditionalFormat",
     "ConditionalFormats",
     "Engine",
+    "Event",
     "Name",
     "Note",
     "Notes",
@@ -307,7 +310,9 @@ __all__ = (
     "apps",
     "books",
     "engines",
+    "events",
     "load",
+    "on",
     "sheets",
     "view",
     "to_datetime",
