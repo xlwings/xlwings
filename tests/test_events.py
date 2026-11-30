@@ -2,6 +2,7 @@
 Tests for @xw.on handler metadata, xw.Event, and stacking with @xw.script.
 """
 
+import collections.abc
 import dataclasses
 import types
 from typing import Optional
@@ -69,6 +70,24 @@ def test_event_defaults_and_frozen():
     assert event.raw == {}
     with pytest.raises(dataclasses.FrozenInstanceError):
         event.name = "other"
+
+
+def test_event_is_keyword_only():
+    with pytest.raises(TypeError):
+        xw.Event("runtime.startup")
+
+
+def test_event_equality_includes_raw_and_isnt_hashable():
+    def event(chart_id):
+        return xw.Event(
+            name="chart.deleted", chart="Revenue", raw={"chartId": chart_id}
+        )
+
+    assert event("{c-1}") == event("{c-1}")
+    assert event("{c-1}") != event("{c-2}")
+    assert not isinstance(event("{c-1}"), collections.abc.Hashable)
+    with pytest.raises(TypeError):
+        hash(event("{c-1}"))
 
 
 # --- Decorator metadata ---
@@ -140,9 +159,15 @@ def test_invalid_event_name_raises(event):
         xw.on(event)
 
 
-def test_non_callable_raises():
+class _Handlers:
+    def method(self, book: xw.Book):
+        pass
+
+
+@pytest.mark.parametrize("obj", ["not a function", len, _Handlers, _Handlers().method])
+def test_non_function_raises(obj):
     with pytest.raises(XlwingsError, match="only decorate functions"):
-        xw.on("runtime.startup")("not a function")
+        xw.on("runtime.startup")(obj)
 
 
 # --- Stacking with @xw.script ---
@@ -203,12 +228,23 @@ def test_stacked_handler_with_required_event_raises(order):
             xw.on("runtime.startup")(script(refresh))
 
 
-def test_required_optional_annotation_without_default_raises():
-    with pytest.raises(XlwingsError, match="has no default"):
+@pytest.mark.anyio
+async def test_optional_event_without_default_is_accepted():
+    received = []
 
-        @script
-        def refresh(book: xw.Book, event: xw.Event | None):
-            pass
+    @script
+    def refresh(book: xw.Book, event: xw.Event | None, region: str):
+        received.append((event, region))
+
+    book = xw.Book(json=BOOK_JSON)
+    await custom_scripts_call(
+        _make_module(refresh=refresh),
+        "refresh",
+        typehint_to_value={xw.Book: book},
+        args=["EU"],
+    )
+    assert received == [(None, "EU")]
+    book.close()
 
 
 def test_handler_without_script_may_require_event():

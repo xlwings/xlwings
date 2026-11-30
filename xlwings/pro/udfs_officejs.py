@@ -981,7 +981,20 @@ def _inject_value(hint, typehint_to_value):
     return value
 
 
-def _book_param_hint(func):
+def _param_hints(func):
+    """Return `{parameter name: resolved type hint}` for a script, or None.
+
+    Resolved once per decoration and shared by the checks below. A bad/forward-ref annotation shouldn't crash decoration, so failures return None and the checks are skipped (BookAsync just won't be auto-detected).
+    """
+    try:
+        type_hints = get_type_hints(inspect.unwrap(func))
+        params = inspect.signature(func).parameters
+    except Exception:
+        return None
+    return {name: type_hints.get(name) for name in params}
+
+
+def _book_param_hint(param_hints):
     """Return the type hint of the injected book *parameter*, or None if absent.
 
     Only parameter annotations are considered — never the return annotation or
@@ -990,19 +1003,12 @@ def _book_param_hint(func):
     an ambiguous guess. Zero returns None: the sync path stays the default and
     the existing runtime raises "No xlwings.Book found" at call time.
     """
-    try:
-        type_hints = get_type_hints(inspect.unwrap(func))
-        params = inspect.signature(func).parameters
-    except Exception:
-        # A bad/forward-ref annotation shouldn't crash decoration; the caller
-        # falls back to sync (BookAsync just won't be auto-detected).
-        return None
     # Unwrapped, so that callers can compare the result against xw.Book/xw.BookAsync
     # by identity even when the parameter is annotated Optional[...] (= None).
     book_hints = [
-        _unwrap_optional_hint(type_hints[pname])
-        for pname in params
-        if _is_book_hint(type_hints.get(pname))
+        _unwrap_optional_hint(hint)
+        for hint in param_hints.values()
+        if _is_book_hint(hint)
     ]
     if len(book_hints) > 1:
         raise XlwingsError(
@@ -1013,31 +1019,17 @@ def _book_param_hint(func):
     return book_hints[0] if book_hints else None
 
 
-def _script_uses_book_async(func) -> bool:
-    """True if the script's injected book parameter is annotated `xw.BookAsync`."""
-    return _book_param_hint(func) is xw.BookAsync
+def _check_event_params_optional(func, param_hints):
+    """Raise if a script has a parameter annotated `xw.Event` instead of `xw.Event | None`.
 
-
-def _check_event_params_optional(func):
-    """Raise if a script has an `xw.Event` parameter without a default.
-
-    Manual runs have no event and inject `None`, so a required event parameter could
-    never be satisfied. Checked at decoration, so a handler stacked with `@xw.script`
-    fails at import (and shows up as a Problem) instead of on the first manual run.
+    Manual runs have no event and inject `None`. Checked at decoration, so a handler stacked with `@xw.script` fails at import (and shows up as a Problem) instead of on the first manual run.
     """
-    try:
-        type_hints = get_type_hints(inspect.unwrap(func))
-        params = inspect.signature(func).parameters
-    except Exception:
-        # Same fallback as _book_param_hint: bad annotations don't crash decoration.
-        return
-    for param in params.values():
-        hint = _unwrap_optional_hint(type_hints.get(param.name))
-        if hint is xw.Event and param.default is inspect.Parameter.empty:
+    for name, hint in param_hints.items():
+        if hint is xw.Event:
             raise XlwingsError(
-                f"@script '{func.__name__}': the parameter '{param.name}' is "
-                "annotated 'xw.Event' but has no default. Manual runs have no "
-                f"event, so declare it as '{param.name}: xw.Event | None = None'."
+                f"@script '{func.__name__}': the parameter '{name}' is annotated "
+                "'xw.Event', but manual runs have no event and receive None. "
+                f"Declare it as '{name}: xw.Event | None'."
             )
 
 
@@ -1134,7 +1126,10 @@ def script(
     def inner(func):
         # BookAsync on the book parameter is the way to opt into the async API.
         # It takes precedence, but must not contradict a deprecated lazy=False.
-        annotation_lazy = _script_uses_book_async(func)
+        param_hints = _param_hints(func)
+        annotation_lazy = (
+            param_hints is not None and _book_param_hint(param_hints) is xw.BookAsync
+        )
         if annotation_lazy and args_lazy is False:
             raise XlwingsError(
                 "@script: the book parameter is annotated 'xw.BookAsync' (async "
@@ -1142,7 +1137,8 @@ def script(
             )
         # Precedence: deprecated lazy= if given, else the annotation, else sync.
         lazy_value = args_lazy if args_lazy is not None else annotation_lazy
-        _check_event_params_optional(func)
+        if param_hints is not None:
+            _check_event_params_optional(func, param_hints)
 
         @wraps(func)
         async def wrapper(*args, **kwargs):

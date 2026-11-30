@@ -10,10 +10,9 @@ Event handlers are functions that run automatically when an event occurs, e.g., 
 
 ## Event names
 
-Instead of the event name, you can use the constants in `xlwings.events`, e.g., `xw.events.WORKSHEET_CHANGED` for `"worksheet.changed"`.
-
 ```{eval-rst}
 .. automodule:: xlwings.events
     :members:
+    :member-order: bysource
     :exclude-members: Event, on, HANDLER_ATTRIBUTE
 ```
