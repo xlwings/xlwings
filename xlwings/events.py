@@ -87,6 +87,33 @@ TABLE_CHANGED = "table.changed"
 #: Runs when the selection changes within a table.
 TABLE_SELECTION_CHANGED = "table.selection_changed"
 
+#: Runs when a chart is activated, e.g. by clicking it.
+CHART_ACTIVATED = "chart.activated"
+
+#: Runs when a chart is deactivated.
+CHART_DEACTIVATED = "chart.deactivated"
+
+#: Runs when a chart is added.
+CHART_ADDED = "chart.added"
+
+#: Runs when a chart is deleted.
+CHART_DELETED = "chart.deleted"
+
+#: Runs when a comment is added.
+COMMENT_ADDED = "comment.added"
+
+#: Runs when a comment is edited, resolved, or reopened, or a reply changes.
+COMMENT_CHANGED = "comment.changed"
+
+#: Runs when a comment is deleted.
+COMMENT_DELETED = "comment.deleted"
+
+#: Runs when a shape is activated, e.g. by clicking it.
+SHAPE_ACTIVATED = "shape.activated"
+
+#: Runs when a shape is deactivated.
+SHAPE_DEACTIVATED = "shape.deactivated"
+
 #: Attribute that holds a handler's triggers, a list of `{"event", "options"}` dicts.
 HANDLER_ATTRIBUTE = "__xlon__"
 
@@ -104,10 +131,12 @@ class Event:
         source: `"local"` or `"remote"` (coauthor), if the event reports it.
         count: Number of raw events coalesced into this one.
         stale: `True` if the event waited long before the handler ran.
-        change_type: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, if the event reports it.
+        change_type: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, or `"reply_added"` for `comment.changed`, if the event reports it.
         before: The value before the change, if the event reports it, e.g. the old cell value for `worksheet.changed` on a single cell, or the old name for `worksheet.name_changed`.
         after: The value after the change, if the event reports it.
         table: Name of the table the event refers to, for table events.
+        chart: Name of the chart the event refers to, for chart events.
+        shape: Name of the shape the event refers to, for shape events.
         raw: The event arguments as reported by the runtime, for fields that aren't normalized.
     """
 
@@ -121,6 +150,8 @@ class Event:
     before: Any = None
     after: Any = None
     table: str | None = None
+    chart: str | None = None
+    shape: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
 

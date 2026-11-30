@@ -46,6 +46,7 @@ def test_public_names():
     assert xw.events.WORKSHEET_CHANGED == "worksheet.changed"
     assert xw.events.WORKSHEET_CALCULATED == "worksheet.calculated"
     assert xw.events.TABLE_SELECTION_CHANGED == "table.selection_changed"
+    assert xw.events.SHAPE_DEACTIVATED == "shape.deactivated"
     assert xw.Event is xw.events.Event
     assert xw.on is xw.events.on
     for name in ("Event", "events", "on"):
@@ -63,6 +64,8 @@ def test_event_defaults_and_frozen():
     assert event.before is None
     assert event.after is None
     assert event.table is None
+    assert event.chart is None
+    assert event.shape is None
     assert event.raw == {}
     with pytest.raises(dataclasses.FrozenInstanceError):
         event.name = "other"
