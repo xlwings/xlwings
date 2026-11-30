@@ -443,7 +443,10 @@ class App:
         ```{versionadded} 0.9.0
         ```
         """
-        return Range(impl=self.impl.selection) if self.impl.selection else None
+        # `is not None`, not truthiness: that calls len(), the cell count,
+        # which overflows for a whole-sheet selection in 32-bit Pyodide.
+        selection = self.impl.selection
+        return Range(impl=selection) if selection is not None else None
 
     async def get_selection(self) -> "Range | None":
         """Returns the selected cells as Range, fetched live from Excel.
@@ -454,7 +457,7 @@ class App:
         ```
         """
         impl = await self.impl.get_selection()
-        return Range(impl=impl) if impl else None
+        return Range(impl=impl) if impl is not None else None
 
     def activate(self, steal_focus: bool = False) -> None:
         """Activates the Excel app.
@@ -1387,7 +1390,8 @@ class Book:
         ```{versionadded} 0.9.0
         ```
         """
-        return Range(impl=self.app.selection.impl) if self.app.selection else None
+        selection = self.app.selection
+        return Range(impl=selection.impl) if selection is not None else None
 
     async def get_selection(self) -> "Range | None":
         """Returns the selected cells as Range, fetched live from Excel.
@@ -2013,7 +2017,7 @@ class Sheet:
         if not isinstance(values_only, bool):
             raise TypeError("values_only must be a bool")
         impl = await self.impl.get_used_range(values_only)
-        return Range(impl=impl) if impl else None
+        return Range(impl=impl) if impl is not None else None
 
     @property
     def visible(self) -> bool:
@@ -6248,12 +6252,12 @@ class TableColumn:
     def data_body_range(self) -> Range | None:
         """Data cells, excluding header and totals. In xlwings Lite, use `await get_data_body_range()`."""
         impl = self.impl.data_body_range
-        return Range(impl=impl) if impl else None
+        return Range(impl=impl) if impl is not None else None
 
     async def get_data_body_range(self) -> Range | None:
         """Fetch this column's current data cells in xlwings Lite."""
         impl = await self.impl.get_data_body_range()
-        return Range(impl=impl) if impl else None
+        return Range(impl=impl) if impl is not None else None
 
     def delete(self) -> None:
         """Delete the column from its table. Excel may move cells beside the table."""

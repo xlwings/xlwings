@@ -2,6 +2,10 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
+## Unreleased
+
+- xlwings Lite: Bug fix: {meth}`await book.get_selection() <xlwings.Book.get_selection>` and `book.selection` no longer fail with `OverflowError` when the whole sheet or other very large ranges are selected. The same applies to `await sheet.get_used_range()` and a table column's `data_body_range`.
+
 ## v0.37.14 (Nov 30, 2026)
 
 - xlwings Lite: added event handlers: decorate a function with {func}`@xw.on <xlwings.on>` to run it automatically when the Python runtime starts (`"runtime.startup"`) or when an Excel event occurs, e.g., `@xw.on("worksheet.changed", sheet="Inputs", range="B2:B20")`. Besides cell changes, there are events for selection changes, recalculation, sheets, tables, charts, comments, and shapes. The handler receives the event as {class}`xw.Event <xlwings.Event>`, and {mod}`xw.events <xlwings.events>` has constants for the event names. Stack it with {func}`@script <xlwings.script>` to also run the handler manually, which injects `None` for the event. See [Event handlers](https://lite.xlwings.org/event-handlers).

@@ -439,3 +439,23 @@ async def test_get_selection_returns_range_for_cell_address(fake_pyodide, monkey
         assert result.address.endswith("B$2")
     finally:
         book.close()
+
+
+@pytest.mark.anyio
+async def test_get_selection_of_the_whole_sheet(fake_pyodide, monkeypatch):
+    """A whole-sheet selection has more cells than fit into a 32-bit index, so
+    len() of it overflows in Pyodide: get_selection() must not call it."""
+    monkeypatch.setattr(sys, "platform", "emscripten")
+    _install_fake_js(monkeypatch, {"sheetIndex": 0, "address": "1:1048576"})
+
+    def overflow(self):
+        raise OverflowError("cannot fit 'int' into an index-sized integer")
+
+    book = xw.Book(json=_book_json_minimal())
+    try:
+        monkeypatch.setattr(type(book.sheets[0]["A1"].impl), "__len__", overflow)
+        result = await book.get_selection()
+        assert result is not None
+        assert result.shape == (1048576, 16384)
+    finally:
+        book.close()
