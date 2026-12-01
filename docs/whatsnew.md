@@ -2,15 +2,14 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
-## Unreleased
+## v0.37.15 (Dec 1, 2026)
 
-- xlwings Lite: Breaking change: the event namespaces `workbook.*` and `worksheet.*` are now `book.*` and `sheet.*`, following the xlwings API, e.g., `@xw.on("sheet.changed")` instead of `@xw.on("worksheet.changed")`. The constants in {mod}`xw.events <xlwings.events>` are renamed accordingly, e.g., `xw.events.SHEET_CHANGED` instead of `xw.events.WORKSHEET_CHANGED`. The `table.*`, `chart.*`, `comment.*`, `shape.*`, and `runtime.startup` events are unchanged.
 - xlwings Lite: Bug fix: {meth}`await book.get_selection() <xlwings.Book.get_selection>` and `book.selection` no longer fail with `OverflowError` when the whole sheet or other very large ranges are selected. The same applies to `await sheet.get_used_range()` and a table column's `data_body_range`.
-- xlwings Lite and xlwings Server: a function decorated with {func}`@script <xlwings.script>` can now be called from other Python code, e.g., from another script, like the plain function: `await my_script(book)`. Previously, this failed with a confusing `AttributeError` about `has_required_roles`.
+- xlwings Lite and xlwings Server: a function decorated with {func}`@script <xlwings.script>` can now be called from other Python code, e.g., from another script, like the plain function: `my_script(book)`.
 
 ## v0.37.14 (Nov 30, 2026)
 
-- xlwings Lite: added event handlers: decorate a function with {func}`@xw.on <xlwings.on>` to run it automatically when the Python runtime starts (`"runtime.startup"`) or when an Excel event occurs, e.g., `@xw.on("worksheet.changed", sheet="Inputs", range="B2:B20")`. Besides cell changes, there are events for selection changes, recalculation, sheets, tables, charts, comments, and shapes. The handler receives the event as {class}`xw.Event <xlwings.Event>`, and {mod}`xw.events <xlwings.events>` has constants for the event names. Stack it with {func}`@script <xlwings.script>` to also run the handler manually, which injects `None` for the event. See [Event handlers](https://lite.xlwings.org/event-handlers).
+- xlwings Lite: added event handlers, see [Event handlers](https://lite.xlwings.org/event-handlers).
 
 ## v0.37.13 (Nov 28, 2026)
 
