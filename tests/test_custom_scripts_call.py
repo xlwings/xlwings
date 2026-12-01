@@ -4,6 +4,8 @@ Tests for custom_scripts_call argument binding: positional args, defaults,
 """
 
 import datetime as dt
+import functools
+import inspect
 import types
 from typing import Optional, Union
 
@@ -716,4 +718,136 @@ async def test_var_positional_dates_are_coerced():
         args=["2026-01-02", "2026-03-04"],
     )
     assert got["dates"] == (dt.date(2026, 1, 2), dt.date(2026, 3, 4))
+    book.close()
+
+
+# --- Calling a script from another script ---
+
+
+@pytest.mark.anyio
+async def test_script_called_from_another_script():
+    @script
+    def write_cell(book: xw.Book, value: str, target: str = "A1"):
+        book.sheets.active[target].value = value
+        return target
+
+    @script
+    async def write_async(book: xw.BookAsync, value: str):
+        book.sheets.active["B1"].value = value
+        return "B1"
+
+    @script
+    async def outer(book: xw.Book):
+        # A plain call: the same arguments and return value as the function.
+        return [write_cell(book, "sync"), await write_async(book, "async")]
+
+    book = xw.Book(json=BOOK_JSON)
+    result_book, result = await custom_scripts_call(
+        _make_module(outer=outer),
+        "outer",
+        current_user=FakeCurrentUser(),
+        typehint_to_value={xw.Book: book},
+        return_result=True,
+    )
+    assert result == ["A1", "B1"]
+    assert [a["values"] for a in _get_actions(result_book)] == [
+        [["sync"]],
+        [["async"]],
+    ]
+    book.close()
+
+
+def test_script_keeps_the_function_s_sync_or_async_call():
+    @script
+    def sync_script(book: xw.Book):
+        return 1
+
+    @script
+    async def async_script(book: xw.BookAsync):
+        return 2
+
+    assert sync_script(None) == 1
+    assert not inspect.iscoroutinefunction(sync_script)
+    assert inspect.iscoroutinefunction(async_script)
+
+
+def _deny(func):
+    """A decorator above @script that rejects every call, e.g. a custom check."""
+
+    @functools.wraps(func)
+    async def wrapper(*args, **kwargs):
+        raise PermissionError("denied by the outer decorator")
+
+    return wrapper
+
+
+@pytest.mark.anyio
+async def test_decorators_above_script_run_in_the_runtime():
+    ran = []
+
+    @_deny
+    @script
+    async def guarded(book: xw.Book):
+        ran.append(True)
+
+    book = xw.Book(json=BOOK_JSON)
+    with pytest.raises(PermissionError, match="outer decorator"):
+        await custom_scripts_call(
+            _make_module(guarded=guarded),
+            "guarded",
+            typehint_to_value={xw.Book: book},
+        )
+    assert ran == []
+    book.close()
+
+
+@pytest.mark.anyio
+async def test_sync_decorator_above_async_script():
+    def log_calls(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            calls.append(func.__name__)
+            return func(*args, **kwargs)  # a coroutine for an async script
+
+        return wrapper
+
+    calls = []
+
+    @log_calls
+    @script
+    async def logged(book: xw.Book):
+        return "done"
+
+    book = xw.Book(json=BOOK_JSON)
+    _, result = await custom_scripts_call(
+        _make_module(logged=logged),
+        "logged",
+        typehint_to_value={xw.Book: book},
+        return_result=True,
+    )
+    assert (calls, result) == (["logged"], "done")
+    book.close()
+
+
+@pytest.mark.anyio
+async def test_required_roles_are_checked_before_the_script_runs():
+    ran = []
+
+    class Intern(FakeCurrentUser):
+        async def has_required_roles(self, required_roles):
+            return not required_roles
+
+    @script(required_roles=["admin"])
+    def admin_only(book: xw.Book):
+        ran.append(True)
+
+    book = xw.Book(json=BOOK_JSON)
+    with pytest.raises(Exception, match="Access Denied"):
+        await custom_scripts_call(
+            _make_module(admin_only=admin_only),
+            "admin_only",
+            current_user=Intern(),
+            typehint_to_value={xw.Book: book},
+        )
+    assert ran == []
     book.close()

@@ -1140,31 +1140,21 @@ def script(
         if param_hints is not None:
             _check_event_params_optional(func, param_hints)
 
-        @wraps(func)
-        async def wrapper(*args, **kwargs):
-            # Remove the first arg and assign it to current_user
-            current_user, *args = args
-            if current_user:
-                await check_user_roles(current_user, required_roles)
-            if inspect.iscoroutinefunction(func):
-                result = await func(*args, **kwargs)
-            else:
-                result = func(*args, **kwargs)
+        # A plain call, e.g. from another script or a test, behaves like the
+        # function: same arguments, same return value, sync or async. The
+        # runtime calls it the same way (see custom_scripts_call), so
+        # decorators above @script run for both.
+        if inspect.iscoroutinefunction(func):
 
-            type_hints = get_type_hints(func)
-            sig = inspect.signature(func)
+            @wraps(func)
+            async def wrapper(*args, **kwargs):
+                return await func(*args, **kwargs)
 
-            # Keyword-only params (e.g. an injected value after *args) arrive via
-            # kwargs, so check both when looking for the book to return. The
-            # script's own return value travels alongside the book.
-            for param_name, arg_value in zip(sig.parameters.keys(), args):
-                if param_name in type_hints and _is_book_hint(type_hints[param_name]):
-                    return arg_value, result
-            for param_name, arg_value in kwargs.items():
-                if param_name in type_hints and _is_book_hint(type_hints[param_name]):
-                    return arg_value, result
+        else:
 
-            raise XlwingsError("No xlwings.Book found in your function arguments!")
+            @wraps(func)
+            def wrapper(*args, **kwargs):
+                return func(*args, **kwargs)
 
         wrapper.__xlscript__ = {
             "name": name,
@@ -1243,9 +1233,10 @@ async def custom_scripts_call(
     sig = inspect.signature(func)
     # Resolve type hints so `from __future__ import annotations` works
     resolved_hints = get_type_hints(inspect.unwrap(func))
-    # Prepend current_user, which will be removed again by the script decorator
-    call_args = [current_user]
+    call_args = []
     call_kwargs = {}
+    # The injected book, which is returned with the script's result.
+    books = []
 
     # Iterate over the parameters and check their type hints
     arg_iter = iter(args)
@@ -1257,6 +1248,8 @@ async def custom_scripts_call(
             # by the caller - but a framework-injected one (e.g. CurrentUser) is
             # provided here and may therefore sit after *args.
             call_kwargs[param.name] = _inject_value(hint, typehint_to_value)
+            if _is_book_hint(hint):
+                books.append(call_kwargs[param.name])
             continue
         if param.kind in (
             inspect.Parameter.KEYWORD_ONLY,
@@ -1268,6 +1261,8 @@ async def custom_scripts_call(
             )
         if injectable:
             call_args.append(_inject_value(hint, typehint_to_value))
+            if _is_book_hint(hint):
+                books.append(call_args[-1])
         elif param.kind == inspect.Parameter.VAR_POSITIONAL:
             call_args.extend(
                 _coerce_script_arg(value, hint, script_name, param.name)
@@ -1292,10 +1287,16 @@ async def custom_scripts_call(
             f"Script '{script_name}' received {len(leftover)} extra argument(s)"
         )
 
-    if inspect.iscoroutinefunction(func):
-        book, result = await func(*call_args, **call_kwargs)
-    else:
-        book, result = func(*call_args, **call_kwargs)
+    if not books:
+        raise XlwingsError("No xlwings.Book found in your function arguments!")
+    if current_user:
+        meta = getattr(func, "__xlscript__", None) or {}
+        await check_user_roles(current_user, meta.get("required_roles"))
+    # Call the outermost function, so decorators above @script run too.
+    result = func(*call_args, **call_kwargs)
+    if inspect.isawaitable(result):
+        result = await result
+    book = books[0]
 
     if return_result:
         return book, result
