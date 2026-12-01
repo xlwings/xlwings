@@ -1,4 +1,4 @@
-"""Constants for the event names accepted by {func}`xlwings.on`, which you can use instead of the strings, e.g., `xw.events.WORKSHEET_CHANGED` for `"worksheet.changed"`. The event names are normalized, namespaced strings that are the stable xlwings API; the runtime (e.g. xlwings Lite) maps them to the underlying Office.js events."""
+"""Constants for the event names accepted by {func}`xlwings.on`, which you can use instead of the strings, e.g., `xw.events.SHEET_CHANGED` for `"sheet.changed"`. The event names are normalized, namespaced strings that are the stable xlwings API; the runtime (e.g. xlwings Lite) maps them to the underlying Office.js events."""
 
 from __future__ import annotations
 
@@ -14,61 +14,61 @@ _F = TypeVar("_F", bound=Callable[..., Any])
 RUNTIME_STARTUP = "runtime.startup"
 
 #: Runs when the workbook is activated, e.g. when switching back to its window.
-WORKBOOK_ACTIVATED = "workbook.activated"
+BOOK_ACTIVATED = "book.activated"
 
 #: Runs when the selection changes on any sheet.
-WORKBOOK_SELECTION_CHANGED = "workbook.selection_changed"
+BOOK_SELECTION_CHANGED = "book.selection_changed"
 
 #: Runs when a sheet is activated.
-WORKSHEET_ACTIVATED = "worksheet.activated"
+SHEET_ACTIVATED = "sheet.activated"
 
 #: Runs when a sheet is deactivated.
-WORKSHEET_DEACTIVATED = "worksheet.deactivated"
+SHEET_DEACTIVATED = "sheet.deactivated"
 
 #: Runs when a sheet is added.
-WORKSHEET_ADDED = "worksheet.added"
+SHEET_ADDED = "sheet.added"
 
 #: Runs when a sheet is deleted.
-WORKSHEET_DELETED = "worksheet.deleted"
+SHEET_DELETED = "sheet.deleted"
 
 #: Runs when cells on a worksheet change, e.g. when a value is entered or a row is deleted.
-WORKSHEET_CHANGED = "worksheet.changed"
+SHEET_CHANGED = "sheet.changed"
 
 #: Runs when a sheet has been recalculated.
-WORKSHEET_CALCULATED = "worksheet.calculated"
+SHEET_CALCULATED = "sheet.calculated"
 
 #: Runs when the selection changes on a sheet.
-WORKSHEET_SELECTION_CHANGED = "worksheet.selection_changed"
+SHEET_SELECTION_CHANGED = "sheet.selection_changed"
 
 #: Runs when the format of cells changes, e.g. a fill color.
-WORKSHEET_FORMAT_CHANGED = "worksheet.format_changed"
+SHEET_FORMAT_CHANGED = "sheet.format_changed"
 
 #: Runs when a formula changes in a cell that already had a formula.
-WORKSHEET_FORMULA_CHANGED = "worksheet.formula_changed"
+SHEET_FORMULA_CHANGED = "sheet.formula_changed"
 
 #: Runs when rows are sorted.
-WORKSHEET_ROW_SORTED = "worksheet.row_sorted"
+SHEET_ROW_SORTED = "sheet.row_sorted"
 
 #: Runs when columns are sorted.
-WORKSHEET_COLUMN_SORTED = "worksheet.column_sorted"
+SHEET_COLUMN_SORTED = "sheet.column_sorted"
 
 #: Runs when a cell is clicked with the mouse.
-WORKSHEET_SINGLE_CLICKED = "worksheet.single_clicked"
+SHEET_SINGLE_CLICKED = "sheet.single_clicked"
 
 #: Runs when rows are hidden or unhidden.
-WORKSHEET_ROW_HIDDEN_CHANGED = "worksheet.row_hidden_changed"
+SHEET_ROW_HIDDEN_CHANGED = "sheet.row_hidden_changed"
 
 #: Runs when a sheet is protected or unprotected.
-WORKSHEET_PROTECTION_CHANGED = "worksheet.protection_changed"
+SHEET_PROTECTION_CHANGED = "sheet.protection_changed"
 
 #: Runs when a sheet is renamed.
-WORKSHEET_NAME_CHANGED = "worksheet.name_changed"
+SHEET_NAME_CHANGED = "sheet.name_changed"
 
 #: Runs when a sheet is hidden or unhidden.
-WORKSHEET_VISIBILITY_CHANGED = "worksheet.visibility_changed"
+SHEET_VISIBILITY_CHANGED = "sheet.visibility_changed"
 
 #: Runs when a sheet is moved to another position.
-WORKSHEET_MOVED = "worksheet.moved"
+SHEET_MOVED = "sheet.moved"
 
 #: Runs when a table is added.
 TABLE_ADDED = "table.added"
@@ -129,8 +129,8 @@ class Event:
     - `source`: `"local"` or `"remote"` (coauthor), if the event reports it.
     - `count`: Number of raw events coalesced into this one.
     - `stale`: `True` if the event waited long before the handler ran.
-    - `change_type`: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `worksheet.changed`, or `"reply_added"` for `comment.changed`, if the event reports it.
-    - `before`: The value before the change, if the event reports it, e.g. the old cell value for `worksheet.changed` on a single cell, or the old name for `worksheet.name_changed`.
+    - `change_type`: The kind of change, e.g. `"range_edited"` or `"row_inserted"` for `sheet.changed`, or `"reply_added"` for `comment.changed`, if the event reports it.
+    - `before`: The value before the change, if the event reports it, e.g. the old cell value for `sheet.changed` on a single cell, or the old name for `sheet.name_changed`.
     - `after`: The value after the change, if the event reports it.
     - `table`: Name of the table the event refers to, for table events.
     - `chart`: Name of the chart the event refers to, for chart events.
