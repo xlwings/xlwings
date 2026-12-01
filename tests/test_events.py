@@ -44,8 +44,8 @@ def _make_module(**funcs):
 
 def test_public_names():
     assert xw.events.RUNTIME_STARTUP == "runtime.startup"
-    assert xw.events.WORKSHEET_CHANGED == "worksheet.changed"
-    assert xw.events.WORKSHEET_CALCULATED == "worksheet.calculated"
+    assert xw.events.SHEET_CHANGED == "sheet.changed"
+    assert xw.events.SHEET_CALCULATED == "sheet.calculated"
     assert xw.events.TABLE_SELECTION_CHANGED == "table.selection_changed"
     assert xw.events.SHAPE_DEACTIVATED == "shape.deactivated"
     assert xw.Event is xw.events.Event
@@ -112,13 +112,13 @@ def test_async_handler_metadata():
 
 
 def test_options_are_stored():
-    @xw.on("worksheet.changed", sheet="Inputs", range="B2:B20", debounce=250)
+    @xw.on("sheet.changed", sheet="Inputs", range="B2:B20", debounce=250)
     def changed(book: xw.Book, event: xw.Event):
         pass
 
     assert changed.__xlon__ == [
         {
-            "event": "worksheet.changed",
+            "event": "sheet.changed",
             "options": {"sheet": "Inputs", "range": "B2:B20", "debounce": 250},
         }
     ]
@@ -126,13 +126,13 @@ def test_options_are_stored():
 
 def test_multiple_triggers_keep_source_order():
     @xw.on("runtime.startup")
-    @xw.on("worksheet.activated", sheet="Inputs")
+    @xw.on("sheet.activated", sheet="Inputs")
     def refresh(book: xw.Book):
         pass
 
     assert [t["event"] for t in refresh.__xlon__] == [
         "runtime.startup",
-        "worksheet.activated",
+        "sheet.activated",
     ]
 
 
@@ -176,25 +176,25 @@ def test_non_function_raises(obj):
 def test_script_outside_on():
     @script(button="[xlwings_button]Inputs!A1")
     @xw.on("runtime.startup")
-    @xw.on("worksheet.activated", sheet="Inputs")
+    @xw.on("sheet.activated", sheet="Inputs")
     def refresh(book: xw.Book, event: Optional[xw.Event] = None):
         pass
 
     assert refresh.__xlscript__["button"] == "[xlwings_button]Inputs!A1"
     assert [t["event"] for t in refresh.__xlon__] == [
         "runtime.startup",
-        "worksheet.activated",
+        "sheet.activated",
     ]
     # The wrapper got a copy of the list; extending the wrapper's triggers
     # mustn't leak into the inner function's.
-    xw.on("worksheet.deactivated")(refresh)
+    xw.on("sheet.deactivated")(refresh)
     assert len(refresh.__xlon__) == 3
     assert len(refresh.__wrapped__.__xlon__) == 2
 
 
 def test_on_outside_script():
     @xw.on("runtime.startup")
-    @xw.on("worksheet.activated", sheet="Inputs")
+    @xw.on("sheet.activated", sheet="Inputs")
     @script(button="[xlwings_button]Inputs!A1")
     def refresh(book: xw.Book, event: xw.Event | None = None):
         pass
@@ -202,7 +202,7 @@ def test_on_outside_script():
     assert refresh.__xlscript__["button"] == "[xlwings_button]Inputs!A1"
     assert [t["event"] for t in refresh.__xlon__] == [
         "runtime.startup",
-        "worksheet.activated",
+        "sheet.activated",
     ]
 
 

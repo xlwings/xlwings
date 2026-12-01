@@ -4,6 +4,7 @@ For more details, check out the linked pull requests under [GitHub Releases](htt
 
 ## Unreleased
 
+- xlwings Lite: Breaking change: the event namespaces `workbook.*` and `worksheet.*` are now `book.*` and `sheet.*`, following the xlwings API, e.g., `@xw.on("sheet.changed")` instead of `@xw.on("worksheet.changed")`. The constants in {mod}`xw.events <xlwings.events>` are renamed accordingly, e.g., `xw.events.SHEET_CHANGED` instead of `xw.events.WORKSHEET_CHANGED`. The `table.*`, `chart.*`, `comment.*`, `shape.*`, and `runtime.startup` events are unchanged.
 - xlwings Lite: Bug fix: {meth}`await book.get_selection() <xlwings.Book.get_selection>` and `book.selection` no longer fail with `OverflowError` when the whole sheet or other very large ranges are selected. The same applies to `await sheet.get_used_range()` and a table column's `data_body_range`.
 - xlwings Lite and xlwings Server: a function decorated with {func}`@script <xlwings.script>` can now be called from other Python code, e.g., from another script, like the plain function: `await my_script(book)`. Previously, this failed with a confusing `AttributeError` about `has_required_roles`.
 
