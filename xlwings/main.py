@@ -897,7 +897,7 @@ class App:
         buttons: Literal["ok", "ok_cancel", "yes_no", "yes_no_cancel"] = "ok",
         mode: Literal["info", "critical"] | None = None,
     ) -> Literal["ok", "cancel", "yes", "no"] | None:
-        """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and waits until it's closed. Changes to the workbook that the script made before are applied to Excel first.
+        """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and waits until it's closed. Use it to ask the user for confirmation or a yes/no question. Changes to the workbook that the script made before are applied to Excel first.
 
         Requires xlwings Lite.
 
