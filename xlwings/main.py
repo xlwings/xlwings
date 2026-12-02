@@ -846,7 +846,9 @@ class App:
         """This corresponds to `MsgBox` in VBA, shows an alert/message box and
         returns the value of the pressed button. For xlwings Server, instead of
         returning a value, the function accepts the name of a callback to which
-        it will supply the value of the pressed button.
+        it will supply the value of the pressed button. In xlwings Lite, the
+        alert is shown without waiting for a button: use
+        {meth}`alert_async <xlwings.App.alert_async>` to get the pressed button.
 
         Args:
             prompt: The message to be displayed.
@@ -861,14 +863,45 @@ class App:
                 side, i.e., in VBA or JavaScript.
 
         Returns:
-            `None` when used with xlwings Server, otherwise the value
-            of the pressed button in lowercase: `"ok"`, `"cancel"`, `"yes"`,
-            `"no"`.
+            `None` when used with xlwings Server or xlwings Lite, otherwise the
+            value of the pressed button in lowercase: `"ok"`, `"cancel"`,
+            `"yes"`, `"no"`.
 
         ```{versionadded} 0.27.13
         ```
         """
         return self.impl.alert(prompt, title, buttons, mode, callback)
+
+    async def alert_async(
+        self,
+        prompt: str,
+        title: str | None = None,
+        buttons: str = "ok",
+        mode: str | None = None,
+    ) -> str | None:
+        """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and
+        waits until it's closed. Changes to the workbook that the script made
+        before are applied to Excel first.
+
+        Requires xlwings Lite.
+
+        Args:
+            prompt: The message to be displayed.
+            title: The title of the alert.
+            buttons: Can be either `"ok"`, `"ok_cancel"`, `"yes_no"`, or
+                `"yes_no_cancel"`.
+            mode: Can be `"info"` or `"critical"`.
+
+        Returns:
+            The value of the pressed button in lowercase: `"ok"`, `"cancel"`,
+            `"yes"`, `"no"`. Closing the alert without a button returns
+            `"cancel"` if there's a Cancel button, `"ok"` for an alert with only
+            an OK button, and `None` otherwise.
+
+        ```{versionadded} 0.37.16
+        ```
+        """
+        return await self.impl.alert_async(prompt, title, buttons, mode)
 
     def __repr__(self) -> str:
         return f"<App [{self.engine.name}] {self.pid}>"

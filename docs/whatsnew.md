@@ -2,6 +2,10 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
+## Unreleased
+
+- xlwings Lite: added {meth}`await app.alert_async() <xlwings.App.alert_async>`, which shows an alert like {meth}`app.alert() <xlwings.App.alert>` and returns the pressed button. `app.alert()` itself now works in xlwings Lite, too, but doesn't wait for the button.
+
 ## v0.37.15 (Dec 1, 2026)
 
 - xlwings Lite: Bug fix: {meth}`await book.get_selection() <xlwings.Book.get_selection>` and `book.selection` no longer fail with `OverflowError` when the whole sheet or other very large ranges are selected. The same applies to `await sheet.get_used_range()` and a table column's `data_body_range`.
