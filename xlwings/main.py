@@ -338,6 +338,23 @@ class Apps:
 engines = Engines()
 
 
+_ALERT_BUTTONS = ("ok", "ok_cancel", "yes_no", "yes_no_cancel")
+_ALERT_MODES = ("info", "critical")
+
+
+def _check_alert_args(buttons: str | None, mode: str | None) -> None:
+    # An unknown value would otherwise show an OK-only alert in xlwings Lite and
+    # xlwings Server, so a check like `if answer == "no"` would never be true.
+    if buttons is not None and buttons not in _ALERT_BUTTONS:
+        raise ValueError(
+            f"buttons must be one of {', '.join(repr(b) for b in _ALERT_BUTTONS)}"
+        )
+    if mode is not None and mode not in _ALERT_MODES:
+        raise ValueError(
+            f"mode must be one of {', '.join(repr(m) for m in _ALERT_MODES)}"
+        )
+
+
 class App:
     """An app corresponds to an Excel instance and should normally be used as context
     manager to make sure that everything is properly cleaned up again and to prevent
@@ -870,6 +887,7 @@ class App:
         ```{versionadded} 0.27.13
         ```
         """
+        _check_alert_args(buttons, mode)
         return self.impl.alert(prompt, title, buttons, mode, callback)
 
     async def alert_async(
@@ -879,28 +897,23 @@ class App:
         buttons: Literal["ok", "ok_cancel", "yes_no", "yes_no_cancel"] = "ok",
         mode: Literal["info", "critical"] | None = None,
     ) -> Literal["ok", "cancel", "yes", "no"] | None:
-        """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and
-        waits until it's closed. Changes to the workbook that the script made
-        before are applied to Excel first.
+        """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and waits until it's closed. Changes to the workbook that the script made before are applied to Excel first.
 
         Requires xlwings Lite.
 
         Args:
             prompt: The message to be displayed.
             title: The title of the alert.
-            buttons: Can be either `"ok"`, `"ok_cancel"`, `"yes_no"`, or
-                `"yes_no_cancel"`.
+            buttons: Can be either `"ok"`, `"ok_cancel"`, `"yes_no"`, or `"yes_no_cancel"`.
             mode: Can be `"info"` or `"critical"`.
 
         Returns:
-            The value of the pressed button in lowercase: `"ok"`, `"cancel"`,
-            `"yes"`, `"no"`. Closing the alert without a button returns
-            `"cancel"` if there's a Cancel button, `"ok"` for an alert with only
-            an OK button, and `None` otherwise.
+            The value of the pressed button in lowercase: `"ok"`, `"cancel"`, `"yes"`, `"no"`. Closing the alert without a button returns `"cancel"` if there's a Cancel button, `"ok"` for an alert with only an OK button, and `None` otherwise.
 
         ```{versionadded} 0.37.16
         ```
         """
+        _check_alert_args(buttons, mode)
         return await self.impl.alert_async(prompt, title, buttons, mode)
 
     def __repr__(self) -> str:
