@@ -838,6 +838,21 @@ class App(base_classes.App):
             ],
         )
 
+    async def alert_async(self, prompt, title, buttons, mode):
+        if sys.platform != "emscripten":
+            raise NotImplementedError(
+                "App.alert_async() is only supported in xlwings Lite"
+            )
+        button = await client_read(
+            self.books.active,
+            "alert",
+            "" if prompt is None else str(prompt),
+            "" if title is None else str(title),
+            "" if buttons is None else buttons,
+            "" if mode is None else mode,
+        )
+        return _normalize_jsnull(button)
+
     def run(self, macro, args):
         self.books.active.append_json_action(
             func="runMacro",

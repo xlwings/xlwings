@@ -583,6 +583,9 @@ class App:
             "App.get_selection() is only supported in xlwings Lite"
         )
 
+    async def alert_async(self, prompt, title, buttons, mode):
+        raise NotImplementedError("App.alert_async() is only supported in xlwings Lite")
+
 
 class Books:
     @property
