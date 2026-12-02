@@ -839,10 +839,10 @@ class App:
         self,
         prompt: str,
         title: str | None = None,
-        buttons: str = "ok",
-        mode: str | None = None,
+        buttons: Literal["ok", "ok_cancel", "yes_no", "yes_no_cancel"] = "ok",
+        mode: Literal["info", "critical"] | None = None,
         callback: str | None = None,
-    ) -> str | None:
+    ) -> Literal["ok", "cancel", "yes", "no"] | None:
         """This corresponds to `MsgBox` in VBA, shows an alert/message box and
         returns the value of the pressed button. For xlwings Server, instead of
         returning a value, the function accepts the name of a callback to which
@@ -876,9 +876,9 @@ class App:
         self,
         prompt: str,
         title: str | None = None,
-        buttons: str = "ok",
-        mode: str | None = None,
-    ) -> str | None:
+        buttons: Literal["ok", "ok_cancel", "yes_no", "yes_no_cancel"] = "ok",
+        mode: Literal["info", "critical"] | None = None,
+    ) -> Literal["ok", "cancel", "yes", "no"] | None:
         """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and
         waits until it's closed. Changes to the workbook that the script made
         before are applied to Excel first.
