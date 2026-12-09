@@ -26,7 +26,7 @@ workflows:
         - 'microsoft/setup-msbuild@v3.0.0'
         - 'pyo3/maturin-action@v1.51.0'
         - 'pypa/gh-action-pypi-publish@v1.14.3'
-        - 'softprops/action-gh-release@v3.0.4'
+        - 'softprops/action-gh-release@v3.0.5'
 dependencies:
     'actions/cache@v6.1.0':
         ref: 'v6.1.0'
@@ -95,8 +95,8 @@ dependencies:
         repo_id: 178055147
         uses:
             - 'actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405'
-    'softprops/action-gh-release@v3.0.4':
-        ref: 'v3.0.4'
-        commit: 'sha1-8a0cd651e5b2365bd640854a3fa5dfc70e4875f3'
+    'softprops/action-gh-release@v3.0.5':
+        ref: 'v3.0.5'
+        commit: 'sha1-88b783939ccdbabad21b9a37510aed7fad5f2e60'
         owner_id: 2242
         repo_id: 204253808
