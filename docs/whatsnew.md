@@ -2,9 +2,9 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
-## Unreleased
+## v0.37.17 (Dec 9, 2026)
 
-- xlwings Lite is now called xlwings Studio. Error messages and docstrings use the new name.
+- "xlwings Lite" is now called "xlwings Studio". Error messages and docstrings use the new name.
 
 ## v0.37.16 (Dec 2, 2026)
 
