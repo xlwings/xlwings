@@ -136,14 +136,14 @@ class Converter(Accessor):
                 # Converter but used it on a synchronous write (e.g. the
                 # `Range.value = ...` setter or a desktop UDF return value).
                 # Async converters only work through the async write path
-                # (custom functions in xlwings Lite). Either make write_value a
+                # (custom functions in xlwings Studio). Either make write_value a
                 # regular `def`, or write the value via that async path.
                 name = getattr(self.write_value, "__qualname__", self.write_value)
                 raise TypeError(
                     f"{name} is defined as `async def` but is being used on a "
                     "synchronous write (e.g. `Range.value = ...` or a COM "
                     "UDF). Async write_value converters are only supported by "
-                    "custom functions in xlwings Lite. Use a regular `def "
+                    "custom functions in xlwings Studio. Use a regular `def "
                     "write_value` for synchronous writes."
                 )
             c.value = self.write_value(c.value, self.options)

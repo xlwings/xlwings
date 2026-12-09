@@ -1,4 +1,4 @@
-"""Threaded comments use queued mutations and asynchronous xlwings Lite reads."""
+"""Threaded comments use queued mutations and asynchronous xlwings Studio reads."""
 
 import datetime as dt
 import sys

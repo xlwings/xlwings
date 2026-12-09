@@ -1,4 +1,4 @@
-"""Office.js access from Python in xlwings Lite: `book.officejs()`.
+"""Office.js access from Python in xlwings Studio: `book.officejs()`.
 
 Proxies record property gets, method calls and property sets as plain-data ops.
 `await ctx.sync()` ships them as JSON text to `js.xlwings.officejs`, where a

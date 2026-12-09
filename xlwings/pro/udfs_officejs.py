@@ -256,17 +256,17 @@ def xlfunc(f: None = ..., **kwargs: Any) -> Callable[[_F], _F]:
 def xlfunc(f: _F | None = None, **kwargs: Any) -> _F | Callable[[_F], _F]:
     """Registers a Python function as an Excel custom function.
 
-    Use `@xw.func` or `@xw.func(...)`. Function annotations describe argument and return converters; {func}`arg <xlwings.arg>` and {func}`ret <xlwings.ret>` provide explicit converter options. The function's docstring supplies its description in Excel. Classic xlwings registers functions with **Import Python UDFs**; xlwings Lite and xlwings Server register them when the project is loaded.
+    Use `@xw.func` or `@xw.func(...)`. Function annotations describe argument and return converters; {func}`arg <xlwings.arg>` and {func}`ret <xlwings.ret>` provide explicit converter options. The function's docstring supplies its description in Excel. Classic xlwings registers functions with **Import Python UDFs**; xlwings Studio and xlwings Server register them when the project is loaded.
 
     Args:
         f (callable | None): **All integrations.** Function to decorate when calling `func(my_function)` directly. Leave it out when using `@func` or `@func(...)`.
 
     Keyword Args:
-        name: **xlwings Lite and xlwings Server only.** Excel-facing name, preserving the supplied spelling. By default, Excel uses the uppercase Python function name.
-        namespace: **xlwings Lite and xlwings Server only.** Function namespace, overriding the module-level `__xlwings_func_namespace__`. An empty string suppresses that module-level namespace. A namespace configured in the add-in manifest is prepended separately.
+        name: **xlwings Studio and xlwings Server only.** Excel-facing name, preserving the supplied spelling. By default, Excel uses the uppercase Python function name.
+        namespace: **xlwings Studio and xlwings Server only.** Function namespace, overriding the module-level `__xlwings_func_namespace__`. An empty string suppresses that module-level namespace. A namespace configured in the add-in manifest is prepended separately.
         volatile: **All integrations.** Recalculate whenever Excel calculates. Defaults to `False`.
-        cache: **xlwings Lite and xlwings Server only.** Cache custom-function results in the add-in. Defaults to `False`; cannot be combined with `volatile=True` or a streaming function.
-        help_url: **xlwings Lite and xlwings Server only.** URL shown as additional help in Excel.
+        cache: **xlwings Studio and xlwings Server only.** Cache custom-function results in the add-in. Defaults to `False`; cannot be combined with `volatile=True` or a streaming function.
+        help_url: **xlwings Studio and xlwings Server only.** URL shown as additional help in Excel.
         required_roles: **xlwings Server only.** Roles required for a server-authenticated user.
         category: **Classic xlwings only.** Excel function category: a built-in category number from 1 to 14 or a custom string. Defaults to `"xlwings"`.
         call_in_wizard: **Classic xlwings only.** Whether to evaluate the function in Excel's function wizard. Defaults to `True`.
@@ -380,7 +380,7 @@ def xlret(convert: Any = None, **kwargs: Any) -> Callable[[_F], _F]:
 
     Keyword Args:
         kwargs: **All integrations.** Converter options, such as `index=False` and `header=False` for a DataFrame.
-        expand: **Classic xlwings only.** Set to `"table"` for legacy dynamic-array expansion on Excel versions without native dynamic arrays. This overwrites existing data and cannot take volatile formulas such as `TODAY()` as arguments. Excel versions with native dynamic arrays, xlwings Lite, and xlwings Server spill array results without this option.
+        expand: **Classic xlwings only.** Set to `"table"` for legacy dynamic-array expansion on Excel versions without native dynamic arrays. This overwrites existing data and cannot take volatile formulas such as `TODAY()` as arguments. Excel versions with native dynamic arrays, xlwings Studio, and xlwings Server spill array results without this option.
 
     Returns:
         callable: A decorator that applies the configured conversion options to the function.
@@ -613,7 +613,7 @@ async def custom_functions_call(
 ):
     """
     sio : socketio.AsyncServer instance
-    streaming_callback : callable, used by Lite/Pyodide to push streaming results directly
+    streaming_callback : callable, used by xlwings Studio/Pyodide to push streaming results directly
     streaming_context : context manager applied inside the streaming task (e.g., stdout redirect)
     """
     func_name = data["func_name"]
@@ -717,7 +717,7 @@ async def custom_functions_call(
                         logger.exception(f"Error in custom function '{func_name}'")
                         raise
 
-        # For xlwings Lite (streaming_callback), always restart the task since
+        # For xlwings Studio (streaming_callback), always restart the task since
         # re-registration invalidates the old invocation/callback.
         if task_key in background_tasks and streaming_callback:
             old_task = background_tasks.pop(task_key)
@@ -974,7 +974,7 @@ def _inject_value(hint, typehint_to_value):
     # A BookAsync annotation makes the injected book lazy: no cell values were
     # pre-loaded, so sync `.value` reads raise until values are loaded (see
     # Range.raw_value in the remote backend). The book is constructed by the caller
-    # (e.g. xw.Book(json=...) in xlwings Lite), which can't know the annotation, so
+    # (e.g. xw.Book(json=...) in xlwings Studio), which can't know the annotation, so
     # we set it here.
     if book_is_async:
         value.impl._lazy = True
@@ -1064,29 +1064,29 @@ def script(
 ) -> Any:
     """Registers a Python function as a runnable script.
 
-    Use `@xw.script` or `@xw.script(...)`. In xlwings Lite and xlwings Server, exactly one parameter must be annotated with {class}`Book <xlwings.Book>` or {class}`BookAsync <xlwings.BookAsync>` so the runtime can supply the workbook. Use that parameter instead of constructing `xw.Book()`. In xlwings Lite, `BookAsync` skips preloading cell values; define an `async def` script and read values with `await rng.get_value()`.
+    Use `@xw.script` or `@xw.script(...)`. In xlwings Studio and xlwings Server, exactly one parameter must be annotated with {class}`Book <xlwings.Book>` or {class}`BookAsync <xlwings.BookAsync>` so the runtime can supply the workbook. Use that parameter instead of constructing `xw.Book()`. In xlwings Studio, `BookAsync` skips preloading cell values; define an `async def` script and read values with `await rng.get_value()`.
 
-    With classic xlwings, **Import Python UDFs** registers the script as a VBA `Sub` procedure. The injected workbook parameter described above applies to xlwings Lite and xlwings Server.
+    With classic xlwings, **Import Python UDFs** registers the script as a VBA `Sub` procedure. The injected workbook parameter described above applies to xlwings Studio and xlwings Server.
 
-    In xlwings Lite and xlwings Server, the script's return value is kept, so the runtime can pass it on to the code that called the script. A script without `return` gives `None`.
+    In xlwings Studio and xlwings Server, the script's return value is kept, so the runtime can pass it on to the code that called the script. A script without `return` gives `None`.
 
     Args:
         f (callable | None): **All integrations.** Function to decorate when calling `script(my_function)` directly. Leave it out when using `@script` or `@script(...)`.
-        name: **xlwings Lite and xlwings Server only.** Display name of the script. Defaults to the Python function name.
+        name: **xlwings Studio and xlwings Server only.** Display name of the script. Defaults to the Python function name.
         required_roles: **xlwings Server only.** Roles required for a server-authenticated user.
-        include: **xlwings Lite and xlwings Server only.** Sheet name or list of names whose content is loaded for the script.
-        exclude: **xlwings Lite and xlwings Server only.** Sheet name or list of names whose content is excluded from loading.
-        button: **xlwings Lite and xlwings Server only.** Sheet-button reference, for example `"[mybutton]Sheet1!A1"`.
-        show_taskpane: **xlwings Lite and xlwings Server only.** Whether clicking the sheet button opens the task pane.
+        include: **xlwings Studio and xlwings Server only.** Sheet name or list of names whose content is loaded for the script.
+        exclude: **xlwings Studio and xlwings Server only.** Sheet name or list of names whose content is excluded from loading.
+        button: **xlwings Studio and xlwings Server only.** Sheet-button reference, for example `"[mybutton]Sheet1!A1"`.
+        show_taskpane: **xlwings Studio and xlwings Server only.** Whether clicking the sheet button opens the task pane.
 
     Keyword Args:
-        kwargs: **All integrations.** Further options depend on the integration. Classic xlwings supports `category`, `call_in_wizard`, `volatile`, and `async_mode`, as described under {func}`func <xlwings.func>`; xlwings Lite and xlwings Server use them as additional script metadata. In xlwings Lite, the legacy `lazy` option is deprecated; annotate the workbook parameter with `BookAsync` instead.
+        kwargs: **All integrations.** Further options depend on the integration. Classic xlwings supports `category`, `call_in_wizard`, `volatile`, and `async_mode`, as described under {func}`func <xlwings.func>`; xlwings Studio and xlwings Server use them as additional script metadata. In xlwings Studio, the legacy `lazy` option is deprecated; annotate the workbook parameter with `BookAsync` instead.
 
     Returns:
         callable: The decorated function, or a decorator when called with options.
 
     Examples:
-        In xlwings Lite:
+        In xlwings Studio:
 
         ```python
         import xlwings as xw
@@ -1098,7 +1098,7 @@ def script(
         ```
     """
     # Opt into the async, on-demand API by annotating the book parameter
-    # `book: xw.BookAsync` (see the "Async API" docs in xlwings Lite). The choice
+    # `book: xw.BookAsync` (see the "Async API" docs in xlwings Studio). The choice
     # sits on the parameter it affects, and type checkers see it.
     #
     # `lazy=` is a deprecated alias that does the same

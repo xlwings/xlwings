@@ -131,7 +131,7 @@ def write(value, rng, options, engine_name=None, *, write_property="raw_value"):
 
 async def async_write(value, rng, options, pipeline_overrides=None, engine_name=None):
     """Async version of write() that supports async write_value converters
-    (e.g. xlwings Lite's ImageConverter using pyfetch).
+    (e.g. xlwings Studio's ImageConverter using pyfetch).
     pipeline_overrides: dict mapping stage classes to replacement instances."""
     _check_not_jagged(value)
     convert = options.get("convert", None)

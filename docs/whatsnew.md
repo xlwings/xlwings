@@ -2,6 +2,10 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
+## Unreleased
+
+- xlwings Lite is now called xlwings Studio. Error messages and docstrings use the new name.
+
 ## v0.37.16 (Dec 2, 2026)
 
 - xlwings Lite: added {meth}`await app.alert_async() <xlwings.App.alert_async>`, which shows an alert like {meth}`app.alert() <xlwings.App.alert>` and returns the pressed button. `app.alert()` itself now works in xlwings Lite, too, but doesn't wait for the button.

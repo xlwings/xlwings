@@ -580,11 +580,13 @@ class App:
 
     async def get_selection(self):
         raise NotImplementedError(
-            "App.get_selection() is only supported in xlwings Lite"
+            "App.get_selection() is only supported in xlwings Studio"
         )
 
     async def alert_async(self, prompt, title, buttons, mode):
-        raise NotImplementedError("App.alert_async() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "App.alert_async() is only supported in xlwings Studio"
+        )
 
 
 class Books:
@@ -607,7 +609,7 @@ class Books:
 
     async def get_active(self):
         raise NotImplementedError(
-            "Books.get_active() is only supported in xlwings Lite"
+            "Books.get_active() is only supported in xlwings Studio"
         )
 
     def open(
@@ -636,7 +638,7 @@ class Books:
 
 class Book:
     async def get_comments(self):
-        raise NotImplementedError("get_comments() is only supported in xlwings Lite")
+        raise NotImplementedError("get_comments() is only supported in xlwings Studio")
 
     @property
     def api(self):
@@ -678,10 +680,10 @@ class Book:
         raise NotImplementedError()
 
     async def load(self, values=None):
-        raise NotImplementedError("Book.load() is only supported in xlwings Lite")
+        raise NotImplementedError("Book.load() is only supported in xlwings Studio")
 
     async def flush(self):
-        raise NotImplementedError("Book.flush() is only supported in xlwings Lite")
+        raise NotImplementedError("Book.flush() is only supported in xlwings Studio")
 
 
 class Sheets:
@@ -707,7 +709,7 @@ class Sheets:
 
     async def get_active(self):
         raise NotImplementedError(
-            "Sheets.get_active() is only supported in xlwings Lite"
+            "Sheets.get_active() is only supported in xlwings Studio"
         )
 
 
@@ -745,7 +747,7 @@ class Sheet:
         raise NotImplementedError()
 
     async def get_comments(self):
-        raise NotImplementedError("get_comments() is only supported in xlwings Lite")
+        raise NotImplementedError("get_comments() is only supported in xlwings Studio")
 
     @property
     def index(self):
@@ -807,7 +809,7 @@ class Sheet:
 
     async def get_used_range(self, values_only=False):
         raise NotImplementedError(
-            "Sheet.get_used_range() is only supported in xlwings Lite"
+            "Sheet.get_used_range() is only supported in xlwings Studio"
         )
 
     @property
@@ -834,7 +836,7 @@ class Sheet:
         raise NotImplementedError()
 
     async def load(self, values=None):
-        raise NotImplementedError("Sheet.load() is only supported in xlwings Lite")
+        raise NotImplementedError("Sheet.load() is only supported in xlwings Studio")
 
 
 class Range:
@@ -855,10 +857,10 @@ class Range:
         raise NotImplementedError()
 
     async def get_row_hidden(self):
-        raise NotImplementedError("get_hidden() is only supported in xlwings Lite")
+        raise NotImplementedError("get_hidden() is only supported in xlwings Studio")
 
     async def get_column_hidden(self):
-        raise NotImplementedError("get_hidden() is only supported in xlwings Lite")
+        raise NotImplementedError("get_hidden() is only supported in xlwings Studio")
 
     def sort(self, keys, ascending, has_headers):
         raise NotImplementedError()
@@ -880,56 +882,58 @@ class Range:
         raise NotImplementedError()
 
     def get_async_pipeline_overrides(self, options):
-        raise NotImplementedError("get_value() is only supported in xlwings Lite")
+        raise NotImplementedError("get_value() is only supported in xlwings Studio")
 
     async def get_formula(self):
-        raise NotImplementedError("get_formula() is only supported in xlwings Lite")
+        raise NotImplementedError("get_formula() is only supported in xlwings Studio")
 
     async def get_formula_array(self):
         raise NotImplementedError(
-            "get_formula_array() is only supported in xlwings Lite"
+            "get_formula_array() is only supported in xlwings Studio"
         )
 
     async def get_number_format(self):
         raise NotImplementedError(
-            "get_number_format() is only supported in xlwings Lite"
+            "get_number_format() is only supported in xlwings Studio"
         )
 
     async def get_wrap_text(self):
-        raise NotImplementedError("get_wrap_text() is only supported in xlwings Lite")
+        raise NotImplementedError("get_wrap_text() is only supported in xlwings Studio")
 
     async def get_horizontal_alignment(self):
         raise NotImplementedError(
-            "get_horizontal_alignment() is only supported in xlwings Lite"
+            "get_horizontal_alignment() is only supported in xlwings Studio"
         )
 
     async def get_vertical_alignment(self):
         raise NotImplementedError(
-            "get_vertical_alignment() is only supported in xlwings Lite"
+            "get_vertical_alignment() is only supported in xlwings Studio"
         )
 
     async def get_column_width(self):
         raise NotImplementedError(
-            "get_column_width() is only supported in xlwings Lite"
+            "get_column_width() is only supported in xlwings Studio"
         )
 
     async def get_row_height(self):
-        raise NotImplementedError("get_row_height() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_row_height() is only supported in xlwings Studio"
+        )
 
     async def get_left(self):
-        raise NotImplementedError("get_left() is only supported in xlwings Lite")
+        raise NotImplementedError("get_left() is only supported in xlwings Studio")
 
     async def get_top(self):
-        raise NotImplementedError("get_top() is only supported in xlwings Lite")
+        raise NotImplementedError("get_top() is only supported in xlwings Studio")
 
     async def get_width(self):
-        raise NotImplementedError("get_width() is only supported in xlwings Lite")
+        raise NotImplementedError("get_width() is only supported in xlwings Studio")
 
     async def get_height(self):
-        raise NotImplementedError("get_height() is only supported in xlwings Lite")
+        raise NotImplementedError("get_height() is only supported in xlwings Studio")
 
     async def get_hyperlink(self):
-        raise NotImplementedError("get_hyperlink() is only supported in xlwings Lite")
+        raise NotImplementedError("get_hyperlink() is only supported in xlwings Studio")
 
     def expand(self, mode="table"):
         from . import expansion
@@ -939,34 +943,40 @@ class Range:
 
     async def get_expanded_range(self, mode="table"):
         raise NotImplementedError(
-            "get_expanded_range() is only supported in xlwings Lite"
+            "get_expanded_range() is only supported in xlwings Studio"
         )
 
     async def get_current_region(self):
         raise NotImplementedError(
-            "get_current_region() is only supported in xlwings Lite"
+            "get_current_region() is only supported in xlwings Studio"
         )
 
     async def get_merge_area(self):
-        raise NotImplementedError("get_merge_area() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_merge_area() is only supported in xlwings Studio"
+        )
 
     async def get_merge_cells(self):
-        raise NotImplementedError("get_merge_cells() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_merge_cells() is only supported in xlwings Studio"
+        )
 
     async def get_table(self):
-        raise NotImplementedError("get_table() is only supported in xlwings Lite")
+        raise NotImplementedError("get_table() is only supported in xlwings Studio")
 
     async def get_data_validation(self):
         raise NotImplementedError(
-            "get_data_validation() is only supported in xlwings Lite"
+            "get_data_validation() is only supported in xlwings Studio"
         )
 
     async def get_color(self):
-        raise NotImplementedError("Range.get_color() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "Range.get_color() is only supported in xlwings Studio"
+        )
 
     async def get_colors(self):
         raise NotImplementedError(
-            "Range.get_colors() is only supported in xlwings Lite"
+            "Range.get_colors() is only supported in xlwings Studio"
         )
 
     def set_colors(self, colors):
@@ -974,7 +984,7 @@ class Range:
 
     async def get_conditional_formats(self):
         raise NotImplementedError(
-            "get_conditional_formats() is only supported in xlwings Lite"
+            "get_conditional_formats() is only supported in xlwings Studio"
         )
 
     def adjust_indent(self, amount):
@@ -1256,7 +1266,7 @@ class Range:
         raise NotImplementedError()
 
     async def get_comment(self):
-        raise NotImplementedError("get_comment() is only supported in xlwings Lite")
+        raise NotImplementedError("get_comment() is only supported in xlwings Studio")
 
     def add_comment(self, text):
         raise NotImplementedError()
@@ -1295,7 +1305,7 @@ class AutoFilter:
         raise NotImplementedError()
 
     async def get_criteria(self):
-        raise NotImplementedError("get_criteria() is only supported in xlwings Lite")
+        raise NotImplementedError("get_criteria() is only supported in xlwings Studio")
 
     def apply_values(self, field, values):
         raise NotImplementedError()
@@ -1557,7 +1567,9 @@ class Shape:
         raise NotImplementedError()
 
     async def get_text(self):
-        raise NotImplementedError("Shape.get_text() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "Shape.get_text() is only supported in xlwings Studio"
+        )
 
 
 class Font:
@@ -1606,19 +1618,21 @@ class Font:
         raise NotImplementedError()
 
     async def get_bold(self):
-        raise NotImplementedError("get_bold() is only supported in xlwings Lite")
+        raise NotImplementedError("get_bold() is only supported in xlwings Studio")
 
     async def get_italic(self):
-        raise NotImplementedError("get_italic() is only supported in xlwings Lite")
+        raise NotImplementedError("get_italic() is only supported in xlwings Studio")
 
     async def get_size(self):
-        raise NotImplementedError("get_size() is only supported in xlwings Lite")
+        raise NotImplementedError("get_size() is only supported in xlwings Studio")
 
     async def get_name(self):
-        raise NotImplementedError("Font.get_name() is only supported in xlwings Lite")
+        raise NotImplementedError("Font.get_name() is only supported in xlwings Studio")
 
     async def get_color(self):
-        raise NotImplementedError("Font.get_color() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "Font.get_color() is only supported in xlwings Studio"
+        )
 
 
 class Border:
@@ -1652,17 +1666,17 @@ class Border:
 
     async def get_line_style(self):
         raise NotImplementedError(
-            "Border.get_line_style() is only supported in xlwings Lite"
+            "Border.get_line_style() is only supported in xlwings Studio"
         )
 
     async def get_weight(self):
         raise NotImplementedError(
-            "Border.get_weight() is only supported in xlwings Lite"
+            "Border.get_weight() is only supported in xlwings Studio"
         )
 
     async def get_color(self):
         raise NotImplementedError(
-            "Border.get_color() is only supported in xlwings Lite"
+            "Border.get_color() is only supported in xlwings Studio"
         )
 
 
@@ -1707,17 +1721,17 @@ class Borders:
 
     async def get_line_style(self):
         raise NotImplementedError(
-            "Borders.get_line_style() is only supported in xlwings Lite"
+            "Borders.get_line_style() is only supported in xlwings Studio"
         )
 
     async def get_weight(self):
         raise NotImplementedError(
-            "Borders.get_weight() is only supported in xlwings Lite"
+            "Borders.get_weight() is only supported in xlwings Studio"
         )
 
     async def get_color(self):
         raise NotImplementedError(
-            "Borders.get_color() is only supported in xlwings Lite"
+            "Borders.get_color() is only supported in xlwings Studio"
         )
 
     def __getitem__(self, key):
@@ -1748,7 +1762,7 @@ class Characters:
 
     async def get_text(self):
         raise NotImplementedError(
-            "Characters.get_text() is only supported in xlwings Lite"
+            "Characters.get_text() is only supported in xlwings Studio"
         )
 
 
@@ -1780,14 +1794,16 @@ class Note:
         raise NotImplementedError()
 
     async def get_text(self):
-        raise NotImplementedError("Note.get_text() is only supported in xlwings Lite")
+        raise NotImplementedError("Note.get_text() is only supported in xlwings Studio")
 
     @property
     def author(self):
         raise NotImplementedError()
 
     async def get_author(self):
-        raise NotImplementedError("Note.get_author() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "Note.get_author() is only supported in xlwings Studio"
+        )
 
     @property
     def location(self):
@@ -1795,7 +1811,7 @@ class Note:
 
     async def get_location(self):
         raise NotImplementedError(
-            "Note.get_location() is only supported in xlwings Lite"
+            "Note.get_location() is only supported in xlwings Studio"
         )
 
     def delete(self):
@@ -1816,14 +1832,14 @@ class Comment:
         raise NotImplementedError()
 
     async def get_text(self):
-        raise NotImplementedError("get_text() is only supported in xlwings Lite")
+        raise NotImplementedError("get_text() is only supported in xlwings Studio")
 
     @property
     def author(self):
         raise NotImplementedError()
 
     async def get_author(self):
-        raise NotImplementedError("get_author() is only supported in xlwings Lite")
+        raise NotImplementedError("get_author() is only supported in xlwings Studio")
 
     @property
     def creation_date(self):
@@ -1831,7 +1847,7 @@ class Comment:
 
     async def get_creation_date(self):
         raise NotImplementedError(
-            "get_creation_date() is only supported in xlwings Lite"
+            "get_creation_date() is only supported in xlwings Studio"
         )
 
     @property
@@ -1839,7 +1855,7 @@ class Comment:
         raise NotImplementedError()
 
     async def get_resolved(self):
-        raise NotImplementedError("get_resolved() is only supported in xlwings Lite")
+        raise NotImplementedError("get_resolved() is only supported in xlwings Studio")
 
     def set_resolved(self, value):
         raise NotImplementedError()
@@ -1849,14 +1865,14 @@ class Comment:
         raise NotImplementedError()
 
     async def get_location(self):
-        raise NotImplementedError("get_location() is only supported in xlwings Lite")
+        raise NotImplementedError("get_location() is only supported in xlwings Studio")
 
     @property
     def replies(self):
         raise NotImplementedError()
 
     async def get_replies(self):
-        raise NotImplementedError("get_replies() is only supported in xlwings Lite")
+        raise NotImplementedError("get_replies() is only supported in xlwings Studio")
 
     def add_reply(self, text):
         raise NotImplementedError()
@@ -1871,7 +1887,7 @@ class CommentReply:
         raise NotImplementedError()
 
     async def get_text(self):
-        raise NotImplementedError("get_text() is only supported in xlwings Lite")
+        raise NotImplementedError("get_text() is only supported in xlwings Studio")
 
 
 class ConditionalFormat:
@@ -2243,10 +2259,10 @@ class Chart:
         raise NotImplementedError()
 
     async def get_series(self):
-        raise NotImplementedError("get_series() is only supported in xlwings Lite")
+        raise NotImplementedError("get_series() is only supported in xlwings Studio")
 
     async def get_title(self):
-        raise NotImplementedError("get_title() is only supported in xlwings Lite")
+        raise NotImplementedError("get_title() is only supported in xlwings Studio")
 
     @property
     def plot_by(self):
@@ -2306,7 +2322,7 @@ class Chart:
         raise NotImplementedError()
 
     async def get_png(self):
-        raise NotImplementedError("get_png() is only supported in xlwings Lite")
+        raise NotImplementedError("get_png() is only supported in xlwings Studio")
 
 
 class ChartAxis:
@@ -2393,36 +2409,38 @@ class ChartAxis:
         raise NotImplementedError()
 
     async def get_title(self):
-        raise NotImplementedError("get_title() is only supported in xlwings Lite")
+        raise NotImplementedError("get_title() is only supported in xlwings Studio")
 
     async def get_minimum_scale(self):
         raise NotImplementedError(
-            "get_minimum_scale() is only supported in xlwings Lite"
+            "get_minimum_scale() is only supported in xlwings Studio"
         )
 
     async def get_maximum_scale(self):
         raise NotImplementedError(
-            "get_maximum_scale() is only supported in xlwings Lite"
+            "get_maximum_scale() is only supported in xlwings Studio"
         )
 
     async def get_major_unit(self):
-        raise NotImplementedError("get_major_unit() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_major_unit() is only supported in xlwings Studio"
+        )
 
     async def get_number_format(self):
         raise NotImplementedError(
-            "get_number_format() is only supported in xlwings Lite"
+            "get_number_format() is only supported in xlwings Studio"
         )
 
     async def get_visible(self):
-        raise NotImplementedError("get_visible() is only supported in xlwings Lite")
+        raise NotImplementedError("get_visible() is only supported in xlwings Studio")
 
     async def get_reverse_order(self):
         raise NotImplementedError(
-            "get_reverse_order() is only supported in xlwings Lite"
+            "get_reverse_order() is only supported in xlwings Studio"
         )
 
     async def get_crosses(self):
-        raise NotImplementedError("get_crosses() is only supported in xlwings Lite")
+        raise NotImplementedError("get_crosses() is only supported in xlwings Studio")
 
 
 class ChartSeries:
@@ -2518,37 +2536,47 @@ class ChartSeries:
         raise NotImplementedError()
 
     async def get_name(self):
-        raise NotImplementedError("get_name() is only supported in xlwings Lite")
+        raise NotImplementedError("get_name() is only supported in xlwings Studio")
 
     async def get_marker_style(self):
         raise NotImplementedError(
-            "get_marker_style() is only supported in xlwings Lite"
+            "get_marker_style() is only supported in xlwings Studio"
         )
 
     async def get_marker_size(self):
-        raise NotImplementedError("get_marker_size() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_marker_size() is only supported in xlwings Studio"
+        )
 
     async def get_marker_foreground_color(self):
         raise NotImplementedError(
-            "get_marker_foreground_color() is only supported in xlwings Lite"
+            "get_marker_foreground_color() is only supported in xlwings Studio"
         )
 
     async def get_marker_background_color(self):
         raise NotImplementedError(
-            "get_marker_background_color() is only supported in xlwings Lite"
+            "get_marker_background_color() is only supported in xlwings Studio"
         )
 
     async def get_line_color(self):
-        raise NotImplementedError("get_line_color() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_line_color() is only supported in xlwings Studio"
+        )
 
     async def get_fill_color(self):
-        raise NotImplementedError("get_fill_color() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_fill_color() is only supported in xlwings Studio"
+        )
 
     async def get_chart_type(self):
-        raise NotImplementedError("get_chart_type() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_chart_type() is only supported in xlwings Studio"
+        )
 
     async def get_axis_group(self):
-        raise NotImplementedError("get_axis_group() is only supported in xlwings Lite")
+        raise NotImplementedError(
+            "get_axis_group() is only supported in xlwings Studio"
+        )
 
 
 class ChartSeriesCollection(Collection):

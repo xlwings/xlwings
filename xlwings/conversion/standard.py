@@ -109,7 +109,7 @@ class ExpandRangeStage:
 
 
 class AsyncExpandRangeStage:
-    """Async expand stage that resolves expansion via JS global (xlwings Lite only)."""
+    """Async expand stage that resolves expansion via JS global (xlwings Studio only)."""
 
     def __init__(self, options):
         self.expand = options.get("expand", None)
@@ -205,7 +205,7 @@ class ReadValueFromRangeStage:
 
 class AsyncReadValueFromRangeStage:
     """Async read stage that fetches values on demand from Excel via JS global
-    (xlwings Lite only)."""
+    (xlwings Studio only)."""
 
     def __init__(self, options):
         self.options = options

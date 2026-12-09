@@ -299,7 +299,7 @@ def test_with_script_accepts_callable_or_string():
 
 
 def test_with_script_records_module_for_callables_only():
-    """The defining module is what lets multi-module runtimes (xlwings Lite) resolve a
+    """The defining module is what lets multi-module runtimes (xlwings Studio) resolve a
     script unambiguously. A bare string carries no module, so it must stay None rather
     than defaulting to something that would resolve to the wrong script."""
     import xlwings as xw

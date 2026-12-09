@@ -95,3 +95,4 @@ node_modules
 
 # Claude Code
 .claude/settings.json
+.claude/worktrees/

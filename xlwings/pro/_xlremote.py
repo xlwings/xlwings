@@ -328,7 +328,7 @@ _SHEET_DELETED_KEY = "_xlwings_deleted"
 
 def officejs_supported():
     """Whether `book.officejs()` and Office.js `.api` are available: in xlwings
-    Lite, which registers `js.xlwings.officejs`, but not in xlwings Server's
+    Studio, which registers `js.xlwings.officejs`, but not in xlwings Server's
     Wasm mode, which also runs on Pyodide."""
     if sys.platform != "emscripten":
         return False
@@ -360,7 +360,7 @@ def check_no_officejs_session(book, queuing=False):
 
 
 async def client_read(book, func, *args):
-    """Call the xlwings Lite client read `js.xlwings.<func>(*args)` for `book`.
+    """Call the xlwings Studio client read `js.xlwings.<func>(*args)` for `book`.
 
     Writes are queued until the script returns, but reads go straight to Excel.
     Flushing the queued actions first means a read always sees the script's
@@ -394,7 +394,7 @@ def _normalize_jsnull(obj, *, normalize_values=False):
     *book* data (`getBookData()`) represents empty cells as `""`, not
     `null`, so a book's `values` cannot contain `JsNull`. Second, walking
     them would mean an extra full pass over every cell of an eagerly-loaded book
-    (e.g. `xw.Book(json=...)` in xlwings Lite's notebook runner).
+    (e.g. `xw.Book(json=...)` in xlwings Studio's notebook runner).
 
     Callers whose `values` fields are metadata rather than cell matrices can set
     `normalize_values=True`.
@@ -614,7 +614,7 @@ class Engine:
             and abs(x) > _MAX_SAFE_INTEGER
         ):
             # Excel stores numbers as doubles, as when numpy integers are
-            # written. Unconverted, xlwings Lite would pass a JavaScript BigInt
+            # written. Unconverted, xlwings Studio would pass a JavaScript BigInt
             # to Office.js, which can't serialize it.
             return float(x)
         elif pd and isinstance(x, type(pd.NaT)):
@@ -797,7 +797,7 @@ class App(base_classes.App):
     async def get_selection(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "App.get_selection() is only supported in xlwings Lite"
+                "App.get_selection() is only supported in xlwings Studio"
             )
 
         result = _normalize_jsnull(
@@ -841,7 +841,7 @@ class App(base_classes.App):
     async def alert_async(self, prompt, title, buttons, mode):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "App.alert_async() is only supported in xlwings Lite"
+                "App.alert_async() is only supported in xlwings Studio"
             )
         button = await client_read(
             self.books.active,
@@ -873,7 +873,7 @@ class Books(base_classes.Books):
     async def get_active(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "Books.get_active() is only supported in xlwings Lite"
+                "Books.get_active() is only supported in xlwings Studio"
             )
         import js
         from pyodide.ffi import to_js
@@ -893,7 +893,7 @@ class Books(base_classes.Books):
     def open(self, json, lazy=False):
         # Normalize here (rather than only at the getBookData boundary) so that
         # callers passing raw `.to_py()` data straight to `xw.Book(json=...)`
-        # (e.g. xlwings Lite's notebook runner) also get JsNull -> None.
+        # (e.g. xlwings Studio's notebook runner) also get JsNull -> None.
         book = Book(api=_normalize_jsnull(json), books=self, lazy=lazy)
         self.books.append(book)
         self._active = book
@@ -990,7 +990,7 @@ class Book(base_classes.Book):
     def officejs(self):
         if not officejs_supported():
             raise NotImplementedError(
-                "Book.officejs() is only supported in xlwings Lite"
+                "Book.officejs() is only supported in xlwings Studio"
             )
         from ._officejs import OfficeJsSession
 
@@ -1000,7 +1000,7 @@ class Book(base_classes.Book):
         """The open `book.officejs()` session that `.api` resolves in."""
         if self._officejs_session is None:
             raise XlwingsError(
-                "In xlwings Lite, .api returns Office.js objects and only works "
+                "In xlwings Studio, .api returns Office.js objects and only works "
                 "inside 'async with book.officejs():'."
             )
         return self._officejs_session
@@ -1025,7 +1025,9 @@ class Book(base_classes.Book):
 
     async def flush(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("Book.flush() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "Book.flush() is only supported in xlwings Studio"
+            )
         import js
         from pyodide.ffi import to_js
 
@@ -1078,7 +1080,7 @@ class Book(base_classes.Book):
         directly, for the metadata reload after a failed flush.
         """
         if sys.platform != "emscripten":
-            raise NotImplementedError("Book.load() is only supported in xlwings Lite")
+            raise NotImplementedError("Book.load() is only supported in xlwings Studio")
         import js
         from pyodide.ffi import to_js
 
@@ -1125,7 +1127,7 @@ class Book(base_classes.Book):
     async def get_comments(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "get_comments() is only supported in xlwings Lite"
+                "get_comments() is only supported in xlwings Studio"
             )
 
         entries = _normalize_jsnull((await client_read(self, "getComments")).to_py())
@@ -1182,7 +1184,7 @@ class Sheets(base_classes.Sheets):
     async def get_active(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "Sheets.get_active() is only supported in xlwings Lite"
+                "Sheets.get_active() is only supported in xlwings Studio"
             )
 
         ix = int(await client_read(self.book, "getActiveSheetIndex"))
@@ -1382,7 +1384,7 @@ class Sheet(base_classes.Sheet):
     async def get_comments(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "get_comments() is only supported in xlwings Lite"
+                "get_comments() is only supported in xlwings Studio"
             )
 
         entries = _normalize_jsnull(
@@ -1614,7 +1616,7 @@ class Sheet(base_classes.Sheet):
     async def get_used_range(self, values_only=False):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "Sheet.get_used_range() is only supported in xlwings Lite"
+                "Sheet.get_used_range() is only supported in xlwings Studio"
             )
 
         address = _normalize_jsnull(
@@ -1635,7 +1637,9 @@ class Sheet(base_classes.Sheet):
         cell values.
         """
         if sys.platform != "emscripten":
-            raise NotImplementedError("Sheet.load() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "Sheet.load() is only supported in xlwings Studio"
+            )
         import js
         from pyodide.ffi import to_js
 
@@ -1852,7 +1856,7 @@ class Range(base_classes.Range):
     def get_async_pipeline_overrides(self, options):
         """Return async stage replacements for the converter pipeline."""
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_value() is only supported in xlwings Lite")
+            raise NotImplementedError("get_value() is only supported in xlwings Studio")
         from ..conversion.standard import (
             AsyncExpandRangeStage,
             AsyncReadValueFromRangeStage,
@@ -1918,7 +1922,7 @@ class Range(base_classes.Range):
     async def get_special_cells(self, cell_type, value_type):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "Range.get_special_cells() requires xlwings Lite on this engine"
+                "Range.get_special_cells() requires xlwings Studio on this engine"
             )
 
         addresses = await client_read(
@@ -1934,7 +1938,7 @@ class Range(base_classes.Range):
     async def find(self, text, whole, direction, order, match_case):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "Range.find() requires xlwings Lite on this engine"
+                "Range.find() requires xlwings Studio on this engine"
             )
 
         address = await client_read(
@@ -2205,7 +2209,9 @@ class Range(base_classes.Range):
 
     async def get_comment(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_comment() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "get_comment() is only supported in xlwings Studio"
+            )
 
         result = _normalize_jsnull(
             await client_read(
@@ -2246,7 +2252,7 @@ class Range(base_classes.Range):
     async def get_expanded_range(self, mode="table"):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "get_expanded_range() is only supported in xlwings Lite"
+                "get_expanded_range() is only supported in xlwings Studio"
             )
         from .. import expansion
 
@@ -2309,7 +2315,7 @@ class Range(base_classes.Range):
         """
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                f"{method or f'get_{key}'}() is only supported in xlwings Lite"
+                f"{method or f'get_{key}'}() is only supported in xlwings Studio"
             )
         from pyodide.ffi import to_js
 
@@ -3275,14 +3281,14 @@ class AutoFilter(base_classes.AutoFilter):
     @property
     def criteria(self):
         raise NotImplementedError(
-            "AutoFilter.criteria isn't available on this engine; in xlwings Lite, "
+            "AutoFilter.criteria isn't available on this engine; in xlwings Studio, "
             "use await autofilter.get_criteria()"
         )
 
     async def get_criteria(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "get_criteria() is only supported in xlwings Lite"
+                "get_criteria() is only supported in xlwings Studio"
             )
 
         data_js = await client_read(
@@ -3555,12 +3561,12 @@ class TableRow(base_classes.TableRow):
     @property
     def range(self):
         raise NotImplementedError(
-            "TableRow.range is not supported in xlwings Lite. Use 'await row.get_range()'."
+            "TableRow.range is not supported in xlwings Studio. Use 'await row.get_range()'."
         )
 
     async def get_range(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("TableRow.get_range() requires xlwings Lite")
+            raise NotImplementedError("TableRow.get_range() requires xlwings Studio")
 
         address = await client_read(
             self.parent.parent.parent.book,
@@ -3620,7 +3626,7 @@ class TableRows(base_classes.TableRows):
 
     async def get_count(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("TableRows.get_count() requires xlwings Lite")
+            raise NotImplementedError("TableRows.get_count() requires xlwings Studio")
 
         count = int(
             await client_read(
@@ -3680,19 +3686,19 @@ class TableColumn(base_classes.TableColumn):
     @property
     def range(self):
         raise NotImplementedError(
-            "TableColumn.range is not supported in xlwings Lite. Use 'await column.get_range()'."
+            "TableColumn.range is not supported in xlwings Studio. Use 'await column.get_range()'."
         )
 
     @property
     def data_body_range(self):
         raise NotImplementedError(
-            "TableColumn.data_body_range is not supported in xlwings Lite. "
+            "TableColumn.data_body_range is not supported in xlwings Studio. "
             "Use 'await column.get_data_body_range()'."
         )
 
     async def _get_range(self, data_body):
         if sys.platform != "emscripten":
-            raise NotImplementedError("TableColumn range reads require xlwings Lite")
+            raise NotImplementedError("TableColumn range reads require xlwings Studio")
 
         address = await client_read(
             self.parent.parent.parent.book,
@@ -3731,11 +3737,11 @@ class TableColumns(base_classes.TableColumns):
             if self.parent.api.get("_columns_pending"):
                 raise XlwingsError(
                     "The new table's column names are unavailable until Excel creates "
-                    "the table and its metadata is reloaded. In xlwings Lite, call "
+                    "the table and its metadata is reloaded. In xlwings Studio, call "
                     "'await sheet.load()', then obtain the table again."
                 )
             raise NotImplementedError(
-                "Table columns require a matching xlwings Server or xlwings Lite client"
+                "Table columns require a matching xlwings Server or xlwings Studio client"
             )
         return self.parent.api["columns"]
 
@@ -3761,7 +3767,9 @@ class TableColumns(base_classes.TableColumns):
 
     async def get_count(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("TableColumns.get_count() requires xlwings Lite")
+            raise NotImplementedError(
+                "TableColumns.get_count() requires xlwings Studio"
+            )
 
         count = int(
             await client_read(
@@ -3980,7 +3988,7 @@ class Chart(base_classes.Chart):
                 "first."
             )
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_title() is only supported in xlwings Lite")
+            raise NotImplementedError("get_title() is only supported in xlwings Studio")
 
         title = await client_read(
             self.parent.book, "getChartTitle", self.parent.name, self.index - 1
@@ -4023,7 +4031,9 @@ class Chart(base_classes.Chart):
                 "first."
             )
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_series() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "get_series() is only supported in xlwings Studio"
+            )
 
         count = await client_read(
             self.parent.book, "getChartSeriesCount", self.parent.name, self.index - 1
@@ -4183,7 +4193,7 @@ class Chart(base_classes.Chart):
     async def get_png(self):
         """Fetch the chart as a base64-encoded PNG."""
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_png() is only supported in xlwings Lite")
+            raise NotImplementedError("get_png() is only supported in xlwings Studio")
 
         return await client_read(
             self.parent.book, "getChartImage", self.parent.name, self.index - 1
@@ -4366,7 +4376,9 @@ class ChartSeries(base_classes.ChartSeries):
 
     async def _get_series_data(self, key):
         if sys.platform != "emscripten":
-            raise NotImplementedError(f"get_{key}() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                f"get_{key}() is only supported in xlwings Studio"
+            )
         from pyodide.ffi import to_js
 
         data_js = await client_read(
@@ -4668,7 +4680,9 @@ class ChartAxis(base_classes.ChartAxis):
                 "first."
             )
         if sys.platform != "emscripten":
-            raise NotImplementedError(f"get_{key}() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                f"get_{key}() is only supported in xlwings Studio"
+            )
         from pyodide.ffi import to_js
 
         data_js = await client_read(
@@ -4916,12 +4930,12 @@ class PivotTable(base_classes.PivotTable):
     def range(self):
         raise NotImplementedError(
             "PivotTable.range is not supported on this engine. "
-            "In xlwings Lite, use 'await pivot.get_range()'."
+            "In xlwings Studio, use 'await pivot.get_range()'."
         )
 
     async def _get_range(self, kind):
         if sys.platform != "emscripten":
-            raise NotImplementedError("PivotTable range reads require xlwings Lite")
+            raise NotImplementedError("PivotTable range reads require xlwings Studio")
 
         address = _normalize_jsnull(
             await client_read(
@@ -4947,7 +4961,7 @@ class PivotTable(base_classes.PivotTable):
     def data_body_range(self):
         raise NotImplementedError(
             "PivotTable.data_body_range is not supported on this engine. "
-            "In xlwings Lite, use 'await pivot.get_data_body_range()'."
+            "In xlwings Studio, use 'await pivot.get_data_body_range()'."
         )
 
     async def get_data_body_range(self):
@@ -5570,11 +5584,13 @@ class Comment(base_classes.Comment):
 
     @property
     def api(self):
-        raise NotImplementedError("Comment.api is not available in xlwings Lite")
+        raise NotImplementedError("Comment.api is not available in xlwings Studio")
 
     async def _read(self, key):
         if sys.platform != "emscripten":
-            raise NotImplementedError(f"get_{key}() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                f"get_{key}() is only supported in xlwings Studio"
+            )
 
         value = await client_read(
             self.range.sheet.book,
@@ -5588,7 +5604,7 @@ class Comment(base_classes.Comment):
 
     @property
     def text(self):
-        raise NotImplementedError("Use 'await comment.get_text()' in xlwings Lite")
+        raise NotImplementedError("Use 'await comment.get_text()' in xlwings Studio")
 
     @text.setter
     def text(self, value):
@@ -5601,7 +5617,7 @@ class Comment(base_classes.Comment):
 
     @property
     def author(self):
-        raise NotImplementedError("Use 'await comment.get_author()' in xlwings Lite")
+        raise NotImplementedError("Use 'await comment.get_author()' in xlwings Studio")
 
     async def get_author(self):
         return await self._read("author")
@@ -5609,7 +5625,7 @@ class Comment(base_classes.Comment):
     @property
     def creation_date(self):
         raise NotImplementedError(
-            "Use 'await comment.get_creation_date()' in xlwings Lite"
+            "Use 'await comment.get_creation_date()' in xlwings Studio"
         )
 
     async def get_creation_date(self):
@@ -5620,7 +5636,9 @@ class Comment(base_classes.Comment):
 
     @property
     def resolved(self):
-        raise NotImplementedError("Use 'await comment.get_resolved()' in xlwings Lite")
+        raise NotImplementedError(
+            "Use 'await comment.get_resolved()' in xlwings Studio"
+        )
 
     async def get_resolved(self):
         return await self._read("resolved")
@@ -5632,7 +5650,9 @@ class Comment(base_classes.Comment):
 
     @property
     def location(self):
-        raise NotImplementedError("Use 'await comment.get_location()' in xlwings Lite")
+        raise NotImplementedError(
+            "Use 'await comment.get_location()' in xlwings Studio"
+        )
 
     async def get_location(self):
         value = await self._read("location")
@@ -5643,11 +5663,13 @@ class Comment(base_classes.Comment):
 
     @property
     def replies(self):
-        raise NotImplementedError("Use 'await comment.get_replies()' in xlwings Lite")
+        raise NotImplementedError("Use 'await comment.get_replies()' in xlwings Studio")
 
     async def get_replies(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_replies() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "get_replies() is only supported in xlwings Studio"
+            )
 
         entries = _normalize_jsnull(
             (
@@ -5680,11 +5702,11 @@ class CommentReply(base_classes.CommentReply):
 
     @property
     def text(self):
-        raise NotImplementedError("Use 'await reply.get_text()' in xlwings Lite")
+        raise NotImplementedError("Use 'await reply.get_text()' in xlwings Studio")
 
     async def get_text(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_text() is only supported in xlwings Lite")
+            raise NotImplementedError("get_text() is only supported in xlwings Studio")
 
         return _normalize_jsnull(
             await client_read(
@@ -5726,7 +5748,7 @@ class Note(base_classes.Note):
 
     async def get_text(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_text() is only supported in xlwings Lite")
+            raise NotImplementedError("get_text() is only supported in xlwings Studio")
 
         return _normalize_jsnull(
             await client_read(
@@ -5746,7 +5768,9 @@ class Note(base_classes.Note):
 
     async def get_author(self):
         if sys.platform != "emscripten":
-            raise NotImplementedError("get_author() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                "get_author() is only supported in xlwings Studio"
+            )
 
         return _normalize_jsnull(
             await client_read(
@@ -5767,7 +5791,7 @@ class Note(base_classes.Note):
     async def get_location(self):
         if sys.platform != "emscripten":
             raise NotImplementedError(
-                "get_location() is only supported in xlwings Lite"
+                "get_location() is only supported in xlwings Studio"
             )
 
         address = _normalize_jsnull(
@@ -5890,7 +5914,9 @@ class Shape(base_classes.Shape):
         read to a character slice, for `Characters`.
         """
         if sys.platform != "emscripten":
-            raise NotImplementedError(f"get_{key}() is only supported in xlwings Lite")
+            raise NotImplementedError(
+                f"get_{key}() is only supported in xlwings Studio"
+            )
         import js
         from pyodide.ffi import to_js
 

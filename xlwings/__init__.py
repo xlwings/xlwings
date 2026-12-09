@@ -40,11 +40,11 @@ class ShapeAlreadyExists(XlwingsError):
 
 class NoSuchObjectError(XlwingsError):
     """Raised when a sheet, address or named range doesn't exist (xlwings Reader,
-    xlwings Server and xlwings Lite)."""
+    xlwings Server and xlwings Studio)."""
 
 
 class OfficeJsError(XlwingsError):
-    """Raised when Office.js work in a {meth}`Book.officejs <xlwings.Book.officejs>` session fails (xlwings Lite only).
+    """Raised when Office.js work in a {meth}`Book.officejs <xlwings.Book.officejs>` session fails (xlwings Studio only).
 
     This happens when Excel rejects what `await ctx.sync()` or the end of the session sent, when recorded code can't run (e.g. a method that doesn't exist), and when an Office.js object is used as a value before the property is loaded and synced. After a failed sync, the session can't sync again and discards its unsynced work when it ends. What was synced before stays applied, and the failed sync may have applied part of its changes.
 
@@ -65,7 +65,7 @@ class OfficeJsError(XlwingsError):
 
 
 class OfficeJsWriteWithheld(OfficeJsError):
-    """Raised when a Wingman dry run in xlwings Lite reaches an Office.js write.
+    """Raised when a Wingman dry run in xlwings Studio reaches an Office.js write.
 
     A dry run withholds workbook writes. It can't continue past an Office.js write, because the code after it may depend on objects that the write would have created, so the preview ends here. Nothing from the withheld sync is written, and the session discards its unsynced work when it ends.
     """
@@ -151,7 +151,7 @@ class WithScript:
 
     Passing the function object is preferred over the string: it records the defining
     module alongside the name, which lets runtimes that spread scripts over multiple
-    modules (xlwings Lite) resolve the script unambiguously. With a bare string they can
+    modules (xlwings Studio) resolve the script unambiguously. With a bare string they can
     only search by name, which is ambiguous if two modules define the same script name.
 
     The script runs at the next calculation boundary after the custom function returns

@@ -199,5 +199,5 @@ async def test_get_formula_works_on_a_lazy_book(book, fake_js):
 
 @pytest.mark.anyio
 async def test_get_formula_raises_off_emscripten(book):
-    with pytest.raises(NotImplementedError, match="xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="xlwings Studio"):
         await book.sheets[0]["A1"].get_formula()

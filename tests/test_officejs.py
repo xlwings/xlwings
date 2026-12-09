@@ -1,6 +1,6 @@
 """
 Tests for the Office.js session and proxy recording (`book.officejs()`) with a
-fake transport. The JS executor is tested in the xlwings Lite repo.
+fake transport. The JS executor is tested in the xlwings Studio repo.
 """
 
 import json
@@ -866,7 +866,7 @@ def test_xlwings_server_wasm_keeps_the_data_dict_api(book, client):
     assert book.api is book.impl.api
     assert sheet.api is book.impl.api["sheets"][0]
     assert sheet["A1"].api == [(None,)]
-    with pytest.raises(NotImplementedError, match="xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="xlwings Studio"):
         book.officejs()
 
 
