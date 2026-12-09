@@ -165,7 +165,7 @@ class _FakeJsProxy:
 
 @pytest.fixture
 def live_js(monkeypatch, book):
-    """Fake ``js.xlwings`` for the async (xlwings Lite) read path.
+    """Fake ``js.xlwings`` for the async (xlwings Studio) read path.
 
     ``getRangeValues`` serves the book's own values and records the addresses
     requested. ``responses`` lets a test override what a given call returns (or
@@ -427,7 +427,7 @@ def test_calamine_explicit_chunks_keep_err_to_str(calamine_book, calamine_range_
     assert all(call[-1] is True for call in calamine_range_reads)
 
 
-# --- asynchronous (xlwings Lite) reads --------------------------------------------
+# --- asynchronous (xlwings Studio) reads --------------------------------------------
 
 
 def test_async_read_below_budget_is_direct(sheet, read_budget, live_js):
@@ -756,7 +756,7 @@ def test_async_expanded_range_rejects_invalid_mode(sheet, live_js):
 
 def test_async_expanded_range_requires_xlwings_lite(sheet, monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         _run(sheet["A1"].get_expanded_range())
 
 

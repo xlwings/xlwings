@@ -172,7 +172,7 @@ def test_used_range_works_on_lazy_book_once_values_loaded():
 
 def test_get_used_range_requires_lite():
     book = _book([[1]], used_range_address="A1")
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(book.sheets[0].get_used_range())
 
 

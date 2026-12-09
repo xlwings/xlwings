@@ -101,12 +101,12 @@ def test_colors_propagate_host_error(monkeypatch):
 
 
 def test_colors_require_lite_on_remote():
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(make_book().sheets[0]["A1"].get_colors())
 
 
 def test_colors_require_lite_on_other_engines():
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(xw.Range(impl=base_classes.Range()).get_colors())
 
 

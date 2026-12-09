@@ -19,7 +19,7 @@ values, reads and writes that this transport can't back. Use xw.WithScript to ru
 script when you need to touch the workbook itself.
 
 This lives in xlwings core rather than in a framework on top of it so that every
-custom-functions runtime can reach it: xlwings Server imports it, and xlwings Lite (which
+custom-functions runtime can reach it: xlwings Server imports it, and xlwings Studio (which
 runs in Pyodide and only ever ships xlwings) would otherwise have no way to get at it.
 """
 
@@ -58,7 +58,7 @@ _A1_RE = re.compile(r"\$?[A-Z]{1,3}\$?[0-9]{1,7}(?::\$?[A-Z]{1,3}\$?[0-9]{1,7})?
 
 @dataclasses.dataclass(frozen=True)
 class Caller:
-    """The cell that called a custom function (xlwings Lite and xlwings Server only).
+    """The cell that called a custom function (xlwings Studio and xlwings Server only).
 
     Carries the reference only - there are no cell values here, as custom functions never
     receive the workbook. Streaming functions aren't supported.

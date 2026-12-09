@@ -69,7 +69,7 @@ def test_unloaded_collection_points_inspection_at_async_getter():
 
 
 def test_async_getter_is_lite_only_off_emscripten():
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(_book().sheets[0]["A1"].get_conditional_formats())
 
 

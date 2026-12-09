@@ -161,7 +161,7 @@ html_theme_options = {
         "color-brand-visited": "#3fbf5f",
         "color-announcement-background": "#28a745",
     },
-    # "announcement": '<a href="https://lite.xlwings.org/" target="_blank"> xlwings Lite</a> is now available in the add-in store for free!</a>',
+    # "announcement": '<a href="https://studio.xlwings.org/" target="_blank"> xlwings Studio</a> is now available in the add-in store for free!</a>',
 }
 
 # -- LLM-friendly output -----------------------------------------------------

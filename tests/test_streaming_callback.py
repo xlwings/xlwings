@@ -1,5 +1,5 @@
 """
-Tests for streaming_callback (xlwings Lite/Pyodide) path in custom_functions_call:
+Tests for streaming_callback (xlwings Studio/Pyodide) path in custom_functions_call:
 restart semantics, cancellation, single-emitter guarantee, and bookkeeping.
 """
 

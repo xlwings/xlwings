@@ -255,7 +255,7 @@ class Engine:
 
 
 def _native_api(impl: Any) -> Any:
-    # In xlwings Lite, `.api` is the Office.js object in the open session.
+    # In xlwings Studio, `.api` is the Office.js object in the open session.
     officejs_api = getattr(impl, "officejs_api", None)
     return officejs_api() if officejs_api is not None else impl.api
 
@@ -343,7 +343,7 @@ _ALERT_MODES = ("info", "critical")
 
 
 def _check_alert_args(buttons: str | None, mode: str | None) -> None:
-    # An unknown value would otherwise show an OK-only alert in xlwings Lite and
+    # An unknown value would otherwise show an OK-only alert in xlwings Studio and
     # xlwings Server, so a check like `if answer == "no"` would never be true.
     if buttons is not None and buttons not in _ALERT_BUTTONS:
         raise ValueError(
@@ -468,7 +468,7 @@ class App:
     async def get_selection(self) -> "Range | None":
         """Returns the selected cells as Range, fetched live from Excel.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.35.0
         ```
@@ -533,7 +533,7 @@ class App:
         screen_updating property back to True when your script ends.
 
         ```{note}
-        On xlwings Server and xlwings Lite, screen updating can only be
+        On xlwings Server and xlwings Studio, screen updating can only be
         suspended until the next sync rather than turned off indefinitely, so
         the effect ends on its own before your script does. Setting it back to
         `True` is a no-op there, and reading the property isn't supported.
@@ -863,7 +863,7 @@ class App:
         """This corresponds to `MsgBox` in VBA, shows an alert/message box and
         returns the value of the pressed button. For xlwings Server, instead of
         returning a value, the function accepts the name of a callback to which
-        it will supply the value of the pressed button. In xlwings Lite, the
+        it will supply the value of the pressed button. In xlwings Studio, the
         alert is shown without waiting for a button: use
         {meth}`alert_async <xlwings.App.alert_async>` to get the pressed button.
 
@@ -880,7 +880,7 @@ class App:
                 side, i.e., in VBA or JavaScript.
 
         Returns:
-            `None` when used with xlwings Server or xlwings Lite, otherwise the
+            `None` when used with xlwings Server or xlwings Studio, otherwise the
             value of the pressed button in lowercase: `"ok"`, `"cancel"`,
             `"yes"`, `"no"`.
 
@@ -899,7 +899,7 @@ class App:
     ) -> Literal["ok", "cancel", "yes", "no"] | None:
         """Shows an alert/message box like {meth}`alert <xlwings.App.alert>` and waits until it's closed. Use it to ask the user for confirmation or a yes/no question. Changes to the workbook that the script made before are applied to Excel first.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         Args:
             prompt: The message to be displayed.
@@ -1088,7 +1088,7 @@ class Book:
     def api(self) -> Any:
         """Returns the native object (`pywin32` or `appscript` obj) of the engine being used.
 
-        In xlwings Lite, this is the Office.js `Workbook` of the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
+        In xlwings Studio, this is the Office.js `Workbook` of the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
 
         ```{versionadded} 0.9.0
         ```
@@ -1114,7 +1114,7 @@ class Book:
 
         Pending xlwings actions are flushed when the session starts. While the session is open, xlwings itself can't read from or write to Excel: do this before or after the block, or through Office.js inside it. When the block ends, unsynced Office.js work is synced, and xlwings reloads the workbook if the session wrote anything. Until then, cell values that xlwings loaded before, e.g. for `.value`, don't show the Office.js changes. If the block raises an exception or a sync fails, unsynced work is discarded. Everything that was synced before stays applied, and a failed sync may have applied part of its changes. A session can't sync again after a failed sync, and only one session can be open at a time. Errors that Excel reports, and recorded code that can't run, raise `xw.OfficeJsError` with the Office.js error `code`.
 
-        For a guide, see [Office.js API](https://lite.xlwings.org/officejs) in the xlwings Lite docs.
+        For a guide, see [Office.js API](https://studio.xlwings.org/officejs) in the xlwings Studio docs.
 
         Examples:
             ```python
@@ -1132,7 +1132,7 @@ class Book:
                 print([sheet.name for sheet in sheets.items])
             ```
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.13
         ```
@@ -1142,7 +1142,7 @@ class Book:
     async def flush(self) -> None:
         """Flushes all pending actions to Excel and lets the Output pane update.
 
-        In xlwings Lite, writes and other workbook changes are queued until the script returns or you call `await book.flush()`. Asynchronous getters such as `await rng.get_value()` flush pending actions automatically before they read from Excel, so they always see the script's earlier changes, including a sheet that was just added. The same applies to `await book.load()` and `await sheet.load()`, e.g., to access the columns of a table that was just added. You only need to call `await book.flush()` explicitly in the following cases:
+        In xlwings Studio, writes and other workbook changes are queued until the script returns or you call `await book.flush()`. Asynchronous getters such as `await rng.get_value()` flush pending actions automatically before they read from Excel, so they always see the script's earlier changes, including a sheet that was just added. The same applies to `await book.load()` and `await sheet.load()`, e.g., to access the columns of a table that was just added. You only need to call `await book.flush()` explicitly in the following cases:
 
         - **Showing progress during a long-running script:** a change that no read depends on, such as a status message written to a cell, only appears in Excel after the script returns unless you flush it. Flushing also lets the Output pane show what you printed so far.
         - **Reading a file that an action creates:** actions such as {meth}`Range.to_png <xlwings.Range.to_png>` write their file only when they are dispatched, and reading a file doesn't flush pending actions. Flush before reading the file within the same script.
@@ -1161,7 +1161,7 @@ class Book:
             status.value = "Done"
             ```
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.35.0
         ```
@@ -1191,7 +1191,7 @@ class Book:
         `.value` reads work again. On a regular book, everything including
         values is loaded regardless.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         """
         await self.impl.load(values=values)
@@ -1329,18 +1329,18 @@ class Book:
 
     @property
     def notes(self) -> Notes:
-        """Notes in this workbook. xlwings Lite includes the worksheets loaded for this script."""
+        """Notes in this workbook. xlwings Studio includes the worksheets loaded for this script."""
         return Notes(self)
 
     @property
     def comments(self) -> Comments:
-        """Threaded comments in this workbook. In xlwings Lite, use `await get_comments()`."""
+        """Threaded comments in this workbook. In xlwings Studio, use `await get_comments()`."""
         return Comments(self)
 
     async def get_comments(self) -> Comments:
         """Fetch the workbook's threaded comments.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return Comments(
             self, [Comment(impl=item) for item in await self.impl.get_comments()]
@@ -1386,7 +1386,7 @@ class Book:
             ```
 
         ```{note}
-        On xlwings Server and xlwings Lite, the workbook is saved in place
+        On xlwings Server and xlwings Studio, the workbook is saved in place
         after your script returns rather than while it runs. `path` and
         `password` aren't supported there: the book can only be saved in
         place, and there's no way to set a password.
@@ -1442,7 +1442,7 @@ class Book:
     async def get_selection(self) -> "Range | None":
         """Returns the selected cells as Range, fetched live from Excel.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.35.0
         ```
@@ -1557,7 +1557,7 @@ class Book:
 
 
 class BookAsync(Book):
-    """Type hint for the async API in xlwings Lite scripts.
+    """Type hint for the async API in xlwings Studio scripts.
 
     Annotate a script's `book` parameter with `xw.BookAsync` to opt into the
     async, on-demand API --- no cell values are pre-loaded, and you read them via
@@ -1573,7 +1573,7 @@ class BookAsync(Book):
     ```
 
     At runtime it's a plain `Book`; the annotation only signals
-    xlwings Lite to skip loading the values of the entire book up front.
+    xlwings Studio to skip loading the values of the entire book up front.
 
     ```{versionadded} 0.36.9
     ```
@@ -1607,7 +1607,7 @@ class Sheet:
     def api(self) -> Any:
         """Returns the native object (`pywin32` or `appscript` obj) of the engine being used.
 
-        In xlwings Lite, this is the Office.js `Worksheet` in the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
+        In xlwings Studio, this is the Office.js `Worksheet` in the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
 
         ```{versionadded} 0.9.0
         ```
@@ -1687,13 +1687,13 @@ class Sheet:
 
     @property
     def comments(self) -> Comments:
-        """Threaded comments on this worksheet. In xlwings Lite, use `await get_comments()`."""
+        """Threaded comments on this worksheet. In xlwings Studio, use `await get_comments()`."""
         return Comments(self)
 
     async def get_comments(self) -> Comments:
         """Fetch this worksheet's threaded comments.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return Comments(
             self, [Comment(impl=item) for item in await self.impl.get_comments()]
@@ -1747,7 +1747,7 @@ class Sheet:
         and everything (including values) on a regular book. Pass `values=True`
         to also load this sheet's cell values.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         """
         await self.impl.load(values=values)
@@ -2040,7 +2040,7 @@ class Sheet:
     def used_range(self) -> Range:
         """Used Range of Sheet.
 
-        In xlwings Lite, this is a values-only snapshot and returns `A1` for an empty worksheet. Use {meth}`get_used_range` for a current formatting-aware result that returns `None` when the worksheet is empty.
+        In xlwings Studio, this is a values-only snapshot and returns `A1` for an empty worksheet. Use {meth}`get_used_range` for a current formatting-aware result that returns `None` when the worksheet is empty.
 
         ```{versionadded} 0.13.0
         ```
@@ -2053,9 +2053,9 @@ class Sheet:
         Args:
             values_only: If `True`, only cells with values count as used. If `False`, cells with values or formatting count as used.
 
-        Unlike this method, {attr}`used_range` is a values-only snapshot in xlwings Lite and returns `A1` for an empty worksheet for backward compatibility.
+        Unlike this method, {attr}`used_range` is a values-only snapshot in xlwings Studio and returns `A1` for an empty worksheet for backward compatibility.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -2085,7 +2085,7 @@ class Sheet:
 
         With classic xlwings (Python running locally), the sheet must
         be (temporarily) activated by xlwings, which means that you can't use this
-        with hidden sheets. xlwings Server and xlwings Lite don't have this restriction.
+        with hidden sheets. xlwings Server and xlwings Studio don't have this restriction.
 
         Examples:
             ```pycon
@@ -2230,7 +2230,7 @@ class Range:
     def api(self) -> Any:
         """Returns the native object (`pywin32` or `appscript` obj) of the engine being used.
 
-        In xlwings Lite, this is the Office.js `Range` in the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
+        In xlwings Studio, this is the Office.js `Range` in the open {meth}`Book.officejs <xlwings.Book.officejs>` session. Outside of a session, it raises an `XlwingsError`.
 
         ```{versionadded} 0.9.0
         ```
@@ -2327,7 +2327,7 @@ class Range:
 
         Without an explicit converter, a single cell returns a scalar, a single row or column returns a flat list, and a two-dimensional range returns a list of lists. Use `ndim=2` when code needs a list of rows regardless of the range shape: a single cell becomes `[[value]]`, one row becomes `[[a, b]]`, and one column becomes `[[a], [b]]`.
 
-        Options apply to both {attr}`value <xlwings.Range.value>` and, in xlwings Lite, {meth}`get_value <xlwings.Range.get_value>`. For example, `rng.options(ndim=2).value` and `await rng.options(ndim=2).get_value()` both request a two-dimensional result. Converter-specific options are described in `converters`.
+        Options apply to both {attr}`value <xlwings.Range.value>` and, in xlwings Studio, {meth}`get_value <xlwings.Range.get_value>`. For example, `rng.options(ndim=2).value` and `await rng.options(ndim=2).get_value()` both request a two-dimensional result. Converter-specific options are described in `converters`.
 
 
         """
@@ -2498,7 +2498,7 @@ class Range:
         cell_type: Literal["blanks", "constants", "formulas", "visible"],
         value_type: Literal["numbers", "text", "logical", "errors"] | None = None,
     ) -> list[Range] | Awaitable[list[Range]]:
-        """Return matching rectangular areas; in xlwings Lite, use `await rng.get_special_cells(...)`.
+        """Return matching rectangular areas; in xlwings Studio, use `await rng.get_special_cells(...)`.
 
         `cell_type` is `"blanks"`, `"constants"`, `"formulas"`, or `"visible"`. For constants or formulas, `value_type` may be `"numbers"`, `"text"`, `"logical"`, or `"errors"`; omitting it selects all value types. Returns an empty list when no cells match. Classic xlwings returns the list directly.
         """
@@ -2537,7 +2537,7 @@ class Range:
         order: str = "rows",
         match_case: bool = False,
     ) -> Range | None | Awaitable[Range | None]:
-        """Find the first matching cell or return `None`; in xlwings Lite, use `await rng.find(...)`.
+        """Find the first matching cell or return `None`; in xlwings Studio, use `await rng.find(...)`.
 
         Classic xlwings returns the result directly. The search starts at the first cell in the requested traversal direction and is restricted to this range.
 
@@ -2559,7 +2559,7 @@ class Range:
             print(found.address if found else None)  # $A$2
             ```
 
-            In xlwings Lite, await the same search:
+            In xlwings Studio, await the same search:
 
             ```python
             # Assumes an existing workbook object named book.
@@ -2612,7 +2612,7 @@ class Range:
             print(sheet["A2"].value)  # Final report
             ```
 
-            In xlwings Lite, inside an asynchronous script with a supplied `book` parameter:
+            In xlwings Studio, inside an asynchronous script with a supplied `book` parameter:
 
             ```python
             # Assumes an existing workbook object named book.
@@ -2668,7 +2668,7 @@ class Range:
 
         Assign a formula string to fill the range, or a list or list of lists to write formulas to individual cells. Writing accepts the converters and shape options supported by {meth}`Range.options <xlwings.Range.options>`.
 
-        For dynamic-array formulas with classic xlwings, use {attr}`formula2 <xlwings.Range.formula2>`. In xlwings Lite, both properties write through the same Office.js formula API, which supports dynamic arrays. Synchronous formula reads are not supported in xlwings Lite; use `await rng.get_formula()`.
+        For dynamic-array formulas with classic xlwings, use {attr}`formula2 <xlwings.Range.formula2>`. In xlwings Studio, both properties write through the same Office.js formula API, which supports dynamic arrays. Synchronous formula reads are not supported in xlwings Studio; use `await rng.get_formula()`.
         """
         return self.impl.formula
 
@@ -2684,7 +2684,7 @@ class Range:
 
         Assign a formula string to fill the range, or a list or list of lists to write formulas to individual cells. Writing accepts the converters and shape options supported by {meth}`Range.options <xlwings.Range.options>`.
 
-        In xlwings Lite, this property writes through the same Office.js formula API as {attr}`formula <xlwings.Range.formula>`. Read formulas with `await rng.get_formula()`; there is no separate `get_formula2()` method.
+        In xlwings Studio, this property writes through the same Office.js formula API as {attr}`formula <xlwings.Range.formula>`. Read formulas with `await rng.get_formula()`; there is no separate `get_formula2()` method.
         """
         return self.impl.formula2
 
@@ -2736,7 +2736,7 @@ class Range:
     def data_validation(self) -> DataValidation:
         """Returns the data validation object for the range.
 
-        Use it to create, replace, or remove a validation rule. On xlwings Lite,
+        Use it to create, replace, or remove a validation rule. On xlwings Studio,
         use {meth}`Range.get_data_validation` instead.
 
         Examples:
@@ -2778,7 +2778,7 @@ class Range:
     def conditional_formats(self) -> ConditionalFormats:
         """Returns the conditional-format rules for this range.
 
-        In xlwings Lite, use
+        In xlwings Studio, use
         `await sheet["A1:D10"].get_conditional_formats()` for inspection;
         `sheet["A1:D10"].conditional_formats.clear()` remains available.
 
@@ -2796,7 +2796,7 @@ class Range:
     def column_width(self) -> float | None:
         """Gets or sets the width of a Range.
 
-        The unit depends on the engine: **characters** with classic xlwings, where one unit is the width of one character in the Normal style (for proportional fonts, the character 0), and **points** with xlwings Server and xlwings Lite.
+        The unit depends on the engine: **characters** with classic xlwings, where one unit is the width of one character in the Normal style (for proportional fonts, the character 0), and **points** with xlwings Server and xlwings Studio.
 
         If all columns in the Range have the same width, returns the width.
         If columns in the Range have different widths, returns None.
@@ -3081,7 +3081,7 @@ class Range:
 
         Without an explicit converter, a single cell returns a scalar, a single row or column returns a flat list, and a two-dimensional range returns a list of lists. Use {meth}`options <xlwings.Range.options>` to control dimensionality, convert values to a DataFrame, or set a chunk size.
 
-        In xlwings Lite, reads use the cell values loaded for the script. A script annotated with {class}`BookAsync <xlwings.BookAsync>` does not preload cell values: use `await rng.get_value()` to read them.
+        In xlwings Studio, reads use the cell values loaded for the script. A script annotated with {class}`BookAsync <xlwings.BookAsync>` does not preload cell values: use `await rng.get_value()` to read them.
         """
         return conversion.read(self, None, self._options)
 
@@ -3102,7 +3102,7 @@ class Range:
             rows = await sheet["A1:B10"].options(ndim=2).get_value()
             ```
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await conversion.async_read(
             self,
@@ -3118,7 +3118,7 @@ class Range:
         cell gives a string, a 1-by-n or n-by-1 range a flat list, and anything
         else a nested list. `options(ndim=...)` applies as usual.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         # Prevent circular imports
         from .conversion.framework import ConversionContext
@@ -3136,7 +3136,7 @@ class Range:
         A single string, or `None` if the range holds no array formula. Unlike
         `get_formula()`, this isn't a value per cell.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_formula_array()
 
@@ -3145,7 +3145,7 @@ class Range:
 
         A single format string, or `None` if the range's cells don't share one.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_number_format()
 
@@ -3154,7 +3154,7 @@ class Range:
 
         Returns `None` if the range has no fill.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_color()
 
@@ -3175,7 +3175,7 @@ class Range:
 
         See {meth}`get_color <xlwings.Range.get_color>` for a single range-level fill color.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -3272,7 +3272,7 @@ class Range:
         """Fetch the ordered conditional-format rules on demand.
 
         Rules are returned from highest to lowest evaluation priority. Requires
-        xlwings Lite.
+        xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -3284,7 +3284,7 @@ class Range:
 
         `None` if the range doesn't have a uniform wrap setting.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_wrap_text()
 
@@ -3293,7 +3293,7 @@ class Range:
 
         `None` if the cells in the range don't all have the same alignment.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_horizontal_alignment()
 
@@ -3302,7 +3302,7 @@ class Range:
 
         `None` if the cells in the range don't all have the same alignment.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_vertical_alignment()
 
@@ -3311,7 +3311,7 @@ class Range:
 
         Returns `None` if the range's columns aren't all the same width.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_column_width()
 
@@ -3320,35 +3320,35 @@ class Range:
 
         Returns `None` if the range's rows aren't all the same height.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_row_height()
 
     async def get_left(self) -> float:
         """Fetch the distance from the sheet's left edge, in points, on demand.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_left()
 
     async def get_top(self) -> float:
         """Fetch the distance from the sheet's top edge, in points, on demand.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_top()
 
     async def get_width(self) -> float:
         """Fetch the range's width in points, on demand.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_width()
 
     async def get_height(self) -> float:
         """Fetch the range's height in points, on demand.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_height()
 
@@ -3358,7 +3358,7 @@ class Range:
         The async equivalent of `hyperlink`: same result, including for cells
         that use a `HYPERLINK()` formula. Raises if the cell has no hyperlink.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         formula = await self.get_formula()
         if isinstance(formula, str) and formula.lower().startswith("="):
@@ -3380,7 +3380,7 @@ class Range:
         The region bounded by blank rows and columns around this range, i.e.
         `Ctrl-*`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return Range(impl=await self._impl.get_current_region())
 
@@ -3389,7 +3389,7 @@ class Range:
 
         Returns this range itself if it isn't part of a merged range.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return Range(impl=await self._impl.get_merge_area())
 
@@ -3399,7 +3399,7 @@ class Range:
         `True` if the whole range is merged, `False` if none of it is, and
         `None` if it's only partly merged.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self._impl.get_merge_cells()
 
@@ -3408,7 +3408,7 @@ class Range:
 
         Returns `None` if the range isn't part of a table.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         impl = await self._impl.get_table()
         return Table(impl=impl) if impl else None
@@ -3420,7 +3420,7 @@ class Range:
         ``"mixed_criteria"`` when only some cells have validation, and
         ``"inconsistent"`` when cells have different rules.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -3432,7 +3432,7 @@ class Range:
 
         Like {meth}`expand <xlwings.Range.expand>`, ignores an empty top-left cell. `mode` is `"table"` (down and right), `"down"`, or `"right"`; the aliases accepted by `expand()` are also supported.
 
-        Requires xlwings Lite. Like other asynchronous getters, it flushes pending actions first, so expansion sees earlier writes in the same script. Captured writes in a dry run remain unapplied. When the intended dimensions are already known, construct the range directly instead.
+        Requires xlwings Studio. Like other asynchronous getters, it flushes pending actions first, so expansion sees earlier writes in the same script. Captured writes in a dry run remain unapplied. When the intended dimensions are already known, construct the range directly instead.
 
         Example:
             ```python
@@ -3446,7 +3446,7 @@ class Range:
         """Expands the range according to the mode provided. Ignores empty top-left cells
         (unlike `Range.end()`).
 
-        For async workbook reads in xlwings Lite, use {meth}`get_expanded_range <xlwings.Range.get_expanded_range>`.
+        For async workbook reads in xlwings Studio, use {meth}`get_expanded_range <xlwings.Range.get_expanded_range>`.
 
         Args:
             mode: One of `'table'` (=down and right), `'down'`, `'right'`.
@@ -3829,7 +3829,7 @@ class Range:
         The default is `'general'`, which right-aligns numbers and dates and
         left-aligns text.
 
-        Reading this property synchronously requires classic xlwings. Setting it is also supported with xlwings Lite and xlwings Server; in xlwings Lite, read it via {meth}`get_horizontal_alignment() <xlwings.Range.get_horizontal_alignment>`.
+        Reading this property synchronously requires classic xlwings. Setting it is also supported with xlwings Studio and xlwings Server; in xlwings Studio, read it via {meth}`get_horizontal_alignment() <xlwings.Range.get_horizontal_alignment>`.
 
         Examples:
             ```pycon
@@ -3855,7 +3855,7 @@ class Range:
         Returns `None` if the cells in the range don't all have the same
         alignment. The default is `'bottom'`.
 
-        Reading this property synchronously requires classic xlwings. Setting it is also supported with xlwings Lite and xlwings Server; in xlwings Lite, read it via {meth}`get_vertical_alignment() <xlwings.Range.get_vertical_alignment>`.
+        Reading this property synchronously requires classic xlwings. Setting it is also supported with xlwings Studio and xlwings Server; in xlwings Studio, read it via {meth}`get_vertical_alignment() <xlwings.Range.get_vertical_alignment>`.
 
         Examples:
             ```pycon
@@ -3900,7 +3900,7 @@ class Range:
 
     @property
     def comment(self) -> Comment | None:
-        """The cell's threaded comment. In xlwings Lite, use `await get_comment()`."""
+        """The cell's threaded comment. In xlwings Studio, use `await get_comment()`."""
         if self.shape != (1, 1):
             raise ValueError("A comment location must be a single cell")
         impl = self.impl.comment
@@ -3909,7 +3909,7 @@ class Range:
     async def get_comment(self) -> Comment | None:
         """Fetch the cell's threaded comment, or `None`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         if self.shape != (1, 1):
             raise ValueError("A comment location must be a single cell")
@@ -3941,7 +3941,7 @@ class Range:
     def to_png(self, path: str | PathLike[str] | None = None) -> None:
         """Exports the range as PNG picture.
 
-        In xlwings Lite, `path` is required and the export is queued like other workbook actions: the file exists only after the script returns or you call `await book.flush()`. Flush before reading the file within the same script.
+        In xlwings Studio, `path` is required and the export is queued like other workbook actions: the file exists only after the script returns or you call `await book.flush()`. Flush before reading the file within the same script.
 
         Args:
             path: Path where you want to store the picture. Defaults to the name of the range
@@ -3949,7 +3949,7 @@ class Range:
                 the current working directory otherwise.
 
         Examples:
-            Inside an asynchronous xlwings Lite script with a supplied `book` parameter:
+            Inside an asynchronous xlwings Studio script with a supplied `book` parameter:
 
             ```python
             book.sheets[0]["A1:D10"].to_png("/tmp/range.png")
@@ -3963,7 +3963,7 @@ class Range:
         path = utils.fspath(path)
         if sys.platform == "emscripten":
             if path is None:
-                raise ValueError("path is required in xlwings Lite")
+                raise ValueError("path is required in xlwings Studio")
             self.impl.to_png(path)
             return
         if not PIL and self.sheet.book.app.engine.name != "remote":
@@ -4182,7 +4182,7 @@ class AutoFilter:
     def criteria(self) -> list[AutoFilterCriteria]:
         """Returns the criteria for all fields.
 
-        The list contains one entry per field, including entries whose type is `"none"`. In xlwings Lite, use {meth}`get_criteria` instead.
+        The list contains one entry per field, including entries whose type is `"none"`. In xlwings Studio, use {meth}`get_criteria` instead.
         """
         return [AutoFilterCriteria(impl=entry) for entry in self.impl.criteria]
 
@@ -4191,7 +4191,7 @@ class AutoFilter:
 
         The list contains one entry per field, including entries whose type is `"none"`. Unsupported native criteria are reported as `"unknown"`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -4362,7 +4362,7 @@ class RangeRows(Ranges):
     def hidden(self) -> bool | None:
         """Whether all represented worksheet rows are hidden.
 
-        Setting this property hides or shows the entire worksheet rows represented by the range. Returns `None` when some rows are hidden and others are visible. In xlwings Lite, use `await rng.rows.get_hidden()` to read this state.
+        Setting this property hides or shows the entire worksheet rows represented by the range. Returns `None` when some rows are hidden and others are visible. In xlwings Studio, use `await rng.rows.get_hidden()` to read this state.
         """
         return self.rng.impl.row_hidden
 
@@ -4373,7 +4373,7 @@ class RangeRows(Ranges):
         self.rng.impl.row_hidden = value
 
     async def get_hidden(self) -> bool | None:
-        """Fetch row visibility in xlwings Lite; return `None` for a mixed selection."""
+        """Fetch row visibility in xlwings Studio; return `None` for a mixed selection."""
         return await self.rng.impl.get_row_hidden()
 
     def autofit(self) -> None:
@@ -4448,7 +4448,7 @@ class RangeColumns(Ranges):
     def hidden(self) -> bool | None:
         """Whether all represented worksheet columns are hidden.
 
-        Setting this property hides or shows the entire worksheet columns represented by the range. Returns `None` when some columns are hidden and others are visible. In xlwings Lite, use `await rng.columns.get_hidden()` to read this state.
+        Setting this property hides or shows the entire worksheet columns represented by the range. Returns `None` when some columns are hidden and others are visible. In xlwings Studio, use `await rng.columns.get_hidden()` to read this state.
         """
         return self.rng.impl.column_hidden
 
@@ -4459,7 +4459,7 @@ class RangeColumns(Ranges):
         self.rng.impl.column_hidden = value
 
     async def get_hidden(self) -> bool | None:
-        """Fetch column visibility in xlwings Lite; return `None` for a mixed selection."""
+        """Fetch column visibility in xlwings Studio; return `None` for a mixed selection."""
         return await self.rng.impl.get_column_hidden()
 
     def autofit(self) -> None:
@@ -4728,7 +4728,7 @@ class Shape:
 
         `None` if the shape holds no text.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_text()
 
@@ -5163,7 +5163,7 @@ class ConditionalFormats(Collection[ConditionalFormat]):
     order. Rules are evaluated from highest to lowest priority. If a matching
     rule has `stop_if_true=True`, Excel skips lower-priority rules.
 
-    In xlwings Lite, use
+    In xlwings Studio, use
     `await sheet["A1:D10"].get_conditional_formats()` instead of
     `sheet["A1:D10"].conditional_formats`.
 
@@ -5530,7 +5530,7 @@ class Note:
     async def get_text(self) -> str | None:
         """Fetch the note's text on demand.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.0
         ```
@@ -5539,7 +5539,7 @@ class Note:
 
     @property
     def author(self) -> str:
-        """The note's author. In xlwings Lite, use `await get_author()`.
+        """The note's author. In xlwings Studio, use `await get_author()`.
 
         ```{versionadded} 0.37.5
         ```
@@ -5549,7 +5549,7 @@ class Note:
     async def get_author(self) -> str | None:
         """Read the note's author from Excel; return `None` if the note is gone.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -5558,7 +5558,7 @@ class Note:
 
     @property
     def location(self) -> Range:
-        """The cell containing this note. In xlwings Lite, use `await get_location()`.
+        """The cell containing this note. In xlwings Studio, use `await get_location()`.
 
         ```{versionadded} 0.37.5
         ```
@@ -5568,7 +5568,7 @@ class Note:
     async def get_location(self) -> Range | None:
         """Read the note's cell from Excel; return `None` if it is gone.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -5587,7 +5587,7 @@ def _validate_comment_text(text: str) -> None:
 class Comments:
     """Threaded comments on a worksheet or in a workbook.
 
-    In xlwings Lite, obtain the collection with `await sheet.get_comments()` or `await book.get_comments()`.
+    In xlwings Studio, obtain the collection with `await sheet.get_comments()` or `await book.get_comments()`.
 
     Examples:
         ```python
@@ -5680,7 +5680,7 @@ class Comment:
 
     @property
     def text(self) -> str:
-        """Comment text. In xlwings Lite, use `await get_text()` to read it."""
+        """Comment text. In xlwings Studio, use `await get_text()` to read it."""
         return self.impl.text
 
     @text.setter
@@ -5691,68 +5691,68 @@ class Comment:
     async def get_text(self) -> str | None:
         """Read the comment text, or `None` if it was deleted.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_text()
 
     @property
     def author(self) -> str:
-        """Author name. In xlwings Lite, use `await get_author()`."""
+        """Author name. In xlwings Studio, use `await get_author()`."""
         return self.impl.author
 
     async def get_author(self) -> str | None:
         """Read the author's name.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_author()
 
     @property
     def creation_date(self) -> dt.datetime | None:
-        """Creation date, when Excel has one. In xlwings Lite, use `await get_creation_date()`."""
+        """Creation date, when Excel has one. In xlwings Studio, use `await get_creation_date()`."""
         return self.impl.creation_date
 
     async def get_creation_date(self) -> dt.datetime | None:
         """Read the creation date.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_creation_date()
 
     @property
     def resolved(self) -> bool:
-        """Thread resolution state. In xlwings Lite, use `await get_resolved()`."""
+        """Thread resolution state. In xlwings Studio, use `await get_resolved()`."""
         return self.impl.resolved
 
     async def get_resolved(self) -> bool | None:
         """Read the resolution state.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_resolved()
 
     @property
     def location(self) -> Range:
-        """The comment's cell. In xlwings Lite, use `await get_location()`."""
+        """The comment's cell. In xlwings Studio, use `await get_location()`."""
         return Range(impl=self.impl.location)
 
     async def get_location(self) -> Range | None:
         """Read the comment's cell.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         impl = await self.impl.get_location()
         return Range(impl=impl) if impl is not None else None
 
     @property
     def replies(self) -> list[CommentReply]:
-        """Replies to this comment. In xlwings Lite, use `await get_replies()`."""
+        """Replies to this comment. In xlwings Studio, use `await get_replies()`."""
         return [CommentReply(impl=impl) for impl in self.impl.replies]
 
     async def get_replies(self) -> list[CommentReply]:
         """Fetch replies.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return [CommentReply(impl=impl) for impl in await self.impl.get_replies()]
 
@@ -5791,13 +5791,13 @@ class CommentReply:
 
     @property
     def text(self) -> str:
-        """Reply text. In xlwings Lite, use `await get_text()`."""
+        """Reply text. In xlwings Studio, use `await get_text()`."""
         return self.impl.text
 
     async def get_text(self) -> str | None:
         """Read the reply text, or `None` if it was deleted.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_text()
 
@@ -6111,7 +6111,7 @@ class Table:
             keys: One-based column positions within the table, in priority order.
             ascending: One direction for every key, or one boolean per key.
 
-        The header and totals rows stay in place. Calculated columns, row formatting, and the table's sort state are kept. In xlwings Lite, the sort is queued until the next sync.
+        The header and totals rows stay in place. Calculated columns, row formatting, and the table's sort state are kept. In xlwings Studio, the sort is queued until the next sync.
 
         ```{versionadded} 0.37.6
         ```
@@ -6172,11 +6172,11 @@ class TableRow:
 
     @property
     def range(self) -> Range:
-        """Cells in this row. In xlwings Lite, use `await get_range()`."""
+        """Cells in this row. In xlwings Studio, use `await get_range()`."""
         return Range(impl=self.impl.range)
 
     async def get_range(self) -> Range:
-        """Fetch this row's cells. Use this method for xlwings Lite readback."""
+        """Fetch this row's cells. Use this method for xlwings Studio readback."""
         return Range(impl=await self.impl.get_range())
 
     def delete(self) -> None:
@@ -6185,7 +6185,7 @@ class TableRow:
 
 
 class TableRows(Collection[TableRow]):
-    """Collection of data rows in a table. Row indexes are one-based; square-bracket lookup is zero-based. In xlwings Lite, `len(rows)` uses loaded metadata; use `await rows.get_count()` for the current count.
+    """Collection of data rows in a table. Row indexes are one-based; square-bracket lookup is zero-based. In xlwings Studio, `len(rows)` uses loaded metadata; use `await rows.get_count()` for the current count.
 
     Examples:
         ```python
@@ -6205,7 +6205,7 @@ class TableRows(Collection[TableRow]):
         return super().__getitem__(key)
 
     async def get_count(self) -> int:
-        """Fetch the current row count. Use this method for xlwings Lite readback."""
+        """Fetch the current row count. Use this method for xlwings Studio readback."""
         return await self.impl.get_count()
 
     def add(
@@ -6287,21 +6287,21 @@ class TableColumn:
 
     @property
     def range(self) -> Range:
-        """All cells in this column. In xlwings Lite, use `await get_range()`."""
+        """All cells in this column. In xlwings Studio, use `await get_range()`."""
         return Range(impl=self.impl.range)
 
     async def get_range(self) -> Range:
-        """Fetch this column's current range in xlwings Lite."""
+        """Fetch this column's current range in xlwings Studio."""
         return Range(impl=await self.impl.get_range())
 
     @property
     def data_body_range(self) -> Range | None:
-        """Data cells, excluding header and totals. In xlwings Lite, use `await get_data_body_range()`."""
+        """Data cells, excluding header and totals. In xlwings Studio, use `await get_data_body_range()`."""
         impl = self.impl.data_body_range
         return Range(impl=impl) if impl is not None else None
 
     async def get_data_body_range(self) -> Range | None:
-        """Fetch this column's current data cells in xlwings Lite."""
+        """Fetch this column's current data cells in xlwings Studio."""
         impl = await self.impl.get_data_body_range()
         return Range(impl=impl) if impl is not None else None
 
@@ -6311,7 +6311,7 @@ class TableColumn:
 
 
 class TableColumns(Collection[TableColumn]):
-    """Table columns. Collection lookup is zero-based; column indexes are one-based. For a newly created table in xlwings Lite, call `await sheet.load()` before accessing its columns, then obtain the table again.
+    """Table columns. Collection lookup is zero-based; column indexes are one-based. For a newly created table in xlwings Studio, call `await sheet.load()` before accessing its columns, then obtain the table again.
 
     Examples:
         ```python
@@ -6325,7 +6325,7 @@ class TableColumns(Collection[TableColumn]):
     _wrap = TableColumn
 
     async def get_count(self) -> int:
-        """Fetch the current column count in xlwings Lite."""
+        """Fetch the current column count in xlwings Studio."""
         return await self.impl.get_count()
 
     def add(self, name: str, index: int | None = None) -> TableColumn:
@@ -6675,8 +6675,8 @@ class Chart:
         >>> chart.title = None  # hides the title
         ```
 
-        On xlwings Lite and xlwings Server, reading the title only works after it
-        has been set in the same script. In xlwings Lite, use {meth}`get_title` to
+        On xlwings Studio and xlwings Server, reading the title only works after it
+        has been set in the same script. In xlwings Studio, use {meth}`get_title` to
         fetch the title of any chart.
 
         ```{versionadded} 0.37.3
@@ -6695,7 +6695,7 @@ class Chart:
     async def get_title(self) -> str | None:
         """Fetches the chart title. Returns `None` if the title is hidden.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.8
         ```
@@ -6766,7 +6766,7 @@ class Chart:
     def series(self) -> ChartSeriesCollection:
         """Returns the chart's ordered series collection.
 
-        In xlwings Lite, use {meth}`get_series` before inspecting or indexing
+        In xlwings Studio, use {meth}`get_series` before inspecting or indexing
         the collection.
 
         ```{versionadded} 0.37.5
@@ -6779,7 +6779,7 @@ class Chart:
 
         A newly created chart needs its source data first, see {meth}`set_source_data`. Like other asynchronous getters, this method flushes pending actions first, so Excel creates the chart's series before they are read.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.5
         ```
@@ -6791,7 +6791,7 @@ class Chart:
         """Returns or sets whether the data series come from the rows or from the
         columns of the source data: either `"rows"` or `"columns"`.
 
-        On xlwings Lite and xlwings Server, reading it only works after it has
+        On xlwings Studio and xlwings Server, reading it only works after it has
         been set in the same script, either via this property or via
         `set_source_data(plot_by=...)`.
 
@@ -6813,7 +6813,7 @@ class Chart:
         differ from the values exposed by the object model; use the value
         produced by Excel's macro recorder to reproduce a gallery style.
 
-        On xlwings Lite and xlwings Server, reading it only works after it has
+        On xlwings Studio and xlwings Server, reading it only works after it has
         been set in the same script.
 
         ```{versionadded} 0.37.3
@@ -6913,7 +6913,7 @@ class Chart:
     def to_png(self, path: str | PathLike[str] | None = None) -> None:
         """Exports the chart as PNG picture.
 
-        In xlwings Lite, the export is queued like other workbook actions: the file exists only after the script returns or you call `await book.flush()`. Flush before reading the file within the same script.
+        In xlwings Studio, the export is queued like other workbook actions: the file exists only after the script returns or you call `await book.flush()`. Flush before reading the file within the same script.
 
         Args:
             path: Path where you want to store the picture. Defaults to the name of the
@@ -6962,7 +6962,7 @@ class Chart:
         Returns the image data rather than writing a file, which is what
         `to_png()` does.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_png()
 
@@ -6970,7 +6970,7 @@ class Chart:
 class ChartAxis:
     """A chart axis, accessed through {attr}`Chart.category_axis <xlwings.Chart.category_axis>` and {attr}`Chart.value_axis <xlwings.Chart.value_axis>` for the primary axes, or {attr}`Chart.secondary_category_axis <xlwings.Chart.secondary_category_axis>` and {attr}`Chart.secondary_value_axis <xlwings.Chart.secondary_value_axis>` for the secondary axes.
 
-    Use {meth}`set` to change several attributes in one operation. On xlwings Lite, use the asynchronous getters to fetch the current values from Excel.
+    Use {meth}`set` to change several attributes in one operation. On xlwings Studio, use the asynchronous getters to fetch the current values from Excel.
 
     ```pycon
     >>> # Assumes an existing workbook object named book.
@@ -7147,56 +7147,56 @@ class ChartAxis:
     async def get_title(self) -> str | None:
         """Fetches the axis title. Returns `None` if the axis or title is hidden.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_title()
 
     async def get_minimum_scale(self) -> float:
         """Fetches the resolved minimum scale.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_minimum_scale()
 
     async def get_maximum_scale(self) -> float:
         """Fetches the resolved maximum scale.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_maximum_scale()
 
     async def get_major_unit(self) -> float:
         """Fetches the resolved major-unit interval.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_major_unit()
 
     async def get_number_format(self) -> str:
         """Fetches the tick-label number format.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_number_format()
 
     async def get_visible(self) -> bool:
         """Fetches whether the axis is shown.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_visible()
 
     async def get_reverse_order(self) -> bool:
         """Fetches whether the axis is plotted in reverse order.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_reverse_order()
 
     async def get_crosses(self) -> str:
         """Fetches where the other axis crosses this axis: `"automatic"`, `"minimum"`, `"maximum"`, or `"custom"`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_crosses()
 
@@ -7209,7 +7209,7 @@ class ChartSeries:
 
     {attr}`Chart.series <xlwings.Chart.series>` and {meth}`Chart.get_series <xlwings.Chart.get_series>` return a {class}`ChartSeriesCollection <xlwings.main.ChartSeriesCollection>`. Indexing or iterating that collection returns `ChartSeries` objects.
 
-    Use {meth}`set` to change several attributes in one operation. On xlwings Lite, use the asynchronous getters to fetch current values from Excel.
+    Use {meth}`set` to change several attributes in one operation. On xlwings Studio, use the asynchronous getters to fetch current values from Excel.
 
     ```pycon
     >>> # Assumes an existing workbook object named book.
@@ -7400,56 +7400,56 @@ class ChartSeries:
     async def get_name(self) -> str:
         """Fetches the displayed series name.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_name()
 
     async def get_marker_style(self) -> ChartMarkerStyle:
         """Fetches the marker style.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_marker_style()
 
     async def get_marker_size(self) -> int:
         """Fetches the marker size.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_marker_size()
 
     async def get_marker_foreground_color(self) -> tuple[int, int, int] | None:
         """Fetches the marker foreground color.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_marker_foreground_color()
 
     async def get_marker_background_color(self) -> tuple[int, int, int] | None:
         """Fetches the marker background color.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_marker_background_color()
 
     async def get_line_color(self) -> tuple[int, int, int] | None:
         """Fetches the series line color.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_line_color()
 
     async def get_fill_color(self) -> tuple[int, int, int] | None:
         """Fetches the solid series fill color.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_fill_color()
 
     async def get_chart_type(self) -> str:
         """Fetches the series chart type.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.6
         ```
@@ -7459,7 +7459,7 @@ class ChartSeries:
     async def get_axis_group(self) -> ChartAxisGroup:
         """Fetches whether the series is plotted on the primary or secondary axes.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.37.6
         ```
@@ -7484,7 +7484,7 @@ class ChartSeriesCollection(Collection[ChartSeries]):
     >>> series[0].set(name="Revenue", marker_style="circle", marker_size=8)
     ```
 
-    In xlwings Lite, use `series = await chart.get_series()` instead of `chart.series`.
+    In xlwings Studio, use `series = await chart.get_series()` instead of `chart.series`.
 
     ```{versionadded} 0.37.5
     ```
@@ -7521,7 +7521,7 @@ class ChartLegend:
     def visible(self) -> bool:
         """Returns or sets whether the legend is shown.
 
-        On xlwings Lite and xlwings Server, reading it only works after it has
+        On xlwings Studio and xlwings Server, reading it only works after it has
         been set in the same script.
         """
         return self.impl.visible
@@ -7536,7 +7536,7 @@ class ChartLegend:
         `"left"`, `"right"` or `"corner"`. Returns `None` if the legend is hidden.
         Setting a position shows the legend.
 
-        On xlwings Lite and xlwings Server, reading it only works after it has
+        On xlwings Studio and xlwings Server, reading it only works after it has
         been set in the same script.
         """
         return self.impl.position
@@ -7822,7 +7822,7 @@ class PivotTable:
         """Returns or sets the report layout: `"compact"`, `"outline"` or
         `"tabular"`. Returns `None` if the row fields use mixed layouts.
 
-        On xlwings Lite and xlwings Server, reading it returns the layout as it
+        On xlwings Studio and xlwings Server, reading it returns the layout as it
         was when the script started, or the value set in the same script.
         """
         return self.impl.layout
@@ -7853,7 +7853,7 @@ class PivotTable:
     def range(self) -> Range:
         """The range of the pivot table report, excluding the filters area.
 
-        In xlwings Lite, use `await get_range()`.
+        In xlwings Studio, use `await get_range()`.
         """
         return Range(impl=self.impl.range)
 
@@ -7868,7 +7868,7 @@ class PivotTable:
     def data_body_range(self) -> Range | None:
         """The range of the values area, or `None` if the pivot table has no value fields.
 
-        In xlwings Lite, use `await get_data_body_range()`.
+        In xlwings Studio, use `await get_data_body_range()`.
         """
         impl = self.impl.data_body_range
         return Range(impl=impl) if impl is not None else None
@@ -8040,7 +8040,7 @@ class PivotValueField:
         """Returns or sets the caption, e.g. `"Sum of Sales"`. Excel rejects a
         name that equals the name of a source field.
 
-        On xlwings Lite and xlwings Server, reading it only works for value
+        On xlwings Studio and xlwings Server, reading it only works for value
         fields that already existed when the script started or if the name
         was set in the same script. The automatic caption of a value field
         added in the same script can't be read.
@@ -8073,7 +8073,7 @@ class PivotValueField:
     def number_format(self) -> str:
         """Returns or sets the number format of the value field.
 
-        On xlwings Lite and xlwings Server, reading it only works for value
+        On xlwings Studio and xlwings Server, reading it only works for value
         fields that already existed when the script started or if the format
         was set in the same script.
         """
@@ -8209,7 +8209,7 @@ class PivotTables(Collection[PivotTable]):
         Args:
             source: The source data, either a range including the header row
                 or a {class}`Table <xlwings.main.Table>`. Can be on another sheet.
-                On xlwings Lite, `expand()` doesn't see values written in the
+                On xlwings Studio, `expand()` doesn't see values written in the
                 same script until you run `await sheet.load()`; on xlwings
                 Server, spell out the range.
             destination: The cell where the top-left corner of the pivot
@@ -8264,7 +8264,7 @@ class PivotTables(Collection[PivotTable]):
         if isinstance(source, Range) and source.shape == (1, 1):
             raise ValueError(
                 f"'source' must cover the header row and the data, but is the "
-                f"single cell {source.address}. On xlwings Lite, expand() only "
+                f"single cell {source.address}. On xlwings Studio, expand() only "
                 "sees values written in the same script after 'await "
                 "book.flush()' and 'await sheet.load()'; on xlwings Server, use "
                 "an explicit range."
@@ -8727,7 +8727,7 @@ class Names:
     def add(self, name: str, refers_to: str) -> Name:
         """Defines a new name for a range, constant, or formula (including a LAMBDA).
 
-        Full support for named constants and formulas requires classic xlwings, xlwings Lite, or xlwings Server. Google Sheets supports named ranges only; Office Scripts only returns named ranges in its snapshot.
+        Full support for named constants and formulas requires classic xlwings, xlwings Studio, or xlwings Server. Google Sheets supports named ranges only; Office Scripts only returns named ranges in its snapshot.
 
         Args:
             name: Specifies the text to use as the name. Names cannot include spaces and
@@ -8993,7 +8993,7 @@ class DataValidation:
 
     def __repr__(self) -> str:
         # The rule's defining fields, so printing a validation shows what it
-        # checks. xlwings Lite's synchronous accessor has no data until it's fetched.
+        # checks. xlwings Studio's synchronous accessor has no data until it's fetched.
         fields = []
         for name in (
             "type",
@@ -9347,7 +9347,7 @@ class Macro:
     def run(self, *args: Any) -> Any:
         args = [
             (
-                # impl.api: in xlwings Lite, the public .api is Office.js only
+                # impl.api: in xlwings Studio, the public .api is Office.js only
                 i.impl.api
                 if isinstance(i, (App, Book, Sheet, Range, Shape, Chart, Picture, Name))
                 else i
@@ -9442,7 +9442,7 @@ class Characters:
 
         `None` if the shape holds no text.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_text()
 
@@ -9627,7 +9627,7 @@ class Font:
 
         `None` if the range's cells don't all agree.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_bold()
 
@@ -9636,7 +9636,7 @@ class Font:
 
         `None` if the range's cells don't all agree.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_italic()
 
@@ -9645,7 +9645,7 @@ class Font:
 
         `None` if the range's cells don't all agree.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_size()
 
@@ -9654,7 +9654,7 @@ class Font:
 
         `None` if unset or if the range's cells don't all agree.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_color()
 
@@ -9663,7 +9663,7 @@ class Font:
 
         `None` if the range's cells don't all agree.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_name()
 
@@ -9937,35 +9937,35 @@ class Border:
         """Fetch the line style on demand.
 
         `"none"` for a missing border. No engine detects a side whose
-        segments differ from cell to cell, but xlwings Lite and xlwings Server
+        segments differ from cell to cell, but xlwings Studio and xlwings Server
         report a different value than the classic xlwings engines do: an edge reports
         its first segment's value rather than the range's, and an inside
         border of a range whose cells don't share the same border formatting
         reads `"none"` even though every cell's own borders are intact.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_line_style()
 
     async def get_weight(self) -> str | None:
         """Fetch the weight on demand.
 
-        xlwings Lite and xlwings Server report a mixed side differently than
+        xlwings Studio and xlwings Server report a mixed side differently than
         the classic xlwings engines, see
         {meth}`get_line_style() <xlwings.main.Border.get_line_style>`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_weight()
 
     async def get_color(self) -> tuple[int, int, int] | None:
         """Fetch the color on demand, as an RGB tuple.
 
-        `None` for a removed border. xlwings Lite and xlwings Server report a
+        `None` for a removed border. xlwings Studio and xlwings Server report a
         mixed side differently than the classic xlwings engines, see
         {meth}`get_line_style() <xlwings.main.Border.get_line_style>`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_color()
 
@@ -10062,7 +10062,7 @@ class Borders:
         within a side aren't detected on any engine, see
         {meth}`Border.get_line_style() <xlwings.main.Border.get_line_style>`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_line_style()
 
@@ -10074,7 +10074,7 @@ class Borders:
         within a side aren't detected on any engine, see
         {meth}`Border.get_line_style() <xlwings.main.Border.get_line_style>`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_weight()
 
@@ -10086,7 +10086,7 @@ class Borders:
         within a side aren't detected on any engine, see
         {meth}`Border.get_line_style() <xlwings.main.Border.get_line_style>`.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
         """
         return await self.impl.get_color()
 
@@ -10229,7 +10229,7 @@ class Books(Collection[Book]):
         This is the entry point to the async API, which reads on demand
         (lazy loading) instead of snapshotting the whole workbook up front.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         Use `await myrange.get_value()` to read cell values on demand.
 
@@ -10337,7 +10337,7 @@ class Sheets(Collection[Sheet]):
     async def get_active(self) -> Sheet:
         """Returns the active Sheet, fetched live from Excel.
 
-        Requires xlwings Lite.
+        Requires xlwings Studio.
 
         ```{versionadded} 0.35.0
         ```

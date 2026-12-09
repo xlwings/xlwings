@@ -35,7 +35,7 @@ from ..conversion import Converter
 # xlwings-server), which reads it to substitute Entity arguments with their cache key.
 RESERVED_PROPERTY = "object_handle_cache_key"
 
-# The keys under which the runtimes (xlwings-server/Lite) register
+# The keys under which the runtimes (xlwings Server/xlwings Studio) register
 # ObjectCacheConverter: ObjectCacheConverter.register(*CONVERTER_KEYS). The same keys
 # tell custom_functions_call which functions produce object handles (via their return
 # options' "convert" value) and therefore take part in superseded-generation tracking -

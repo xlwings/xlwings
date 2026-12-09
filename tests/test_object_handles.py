@@ -23,7 +23,7 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def _cache_context():
-    # Register the converter as the runtimes (xlwings-server/Lite) do, so resolution via
+    # Register the converter as the runtimes (xlwings Server/xlwings Studio) do, so resolution via
     # conversion.read() works, and give each test a fresh default store.
     Converter.register(*oh.CONVERTER_KEYS)
     original_cache = oh.cache

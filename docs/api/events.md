@@ -1,6 +1,6 @@
 # Event handlers
 
-Event handlers are functions that run automatically when an event occurs, e.g., when the Python runtime starts or when cells change. They're currently supported by xlwings Lite, see [Event handlers](https://lite.xlwings.org/event-handlers) for the events it supports, their options, and how handlers run.
+Event handlers are functions that run automatically when an event occurs, e.g., when the Python runtime starts or when cells change. They're currently supported by xlwings Studio, see [Event handlers](https://studio.xlwings.org/event-handlers) for the events it supports, their options, and how handlers run.
 
 ```{eval-rst}
 .. autofunction:: xlwings.on

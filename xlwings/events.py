@@ -1,4 +1,4 @@
-"""Constants for the event names accepted by {func}`xlwings.on`, which you can use instead of the strings, e.g., `xw.events.SHEET_CHANGED` for `"sheet.changed"`. The event names are normalized, namespaced strings that are the stable xlwings API; the runtime (e.g. xlwings Lite) maps them to the underlying Office.js events."""
+"""Constants for the event names accepted by {func}`xlwings.on`, which you can use instead of the strings, e.g., `xw.events.SHEET_CHANGED` for `"sheet.changed"`. The event names are normalized, namespaced strings that are the stable xlwings API; the runtime (e.g. xlwings Studio) maps them to the underlying Office.js events."""
 
 from __future__ import annotations
 

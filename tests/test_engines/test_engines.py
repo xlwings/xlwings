@@ -985,7 +985,7 @@ def test_chart_to_pdf_and_get_png_not_supported(book):
     chart = book.sheets[0].charts[0]
     with pytest.raises(NotImplementedError, match="has no PDF export"):
         chart.to_pdf("out.pdf")
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(chart.get_png())
 
 
@@ -1250,7 +1250,7 @@ def test_chart_axis_getters_and_api_raise_before_write():
             getattr(axis, attribute)
     with pytest.raises(NotImplementedError, match="ChartAxis.api"):
         axis.api
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(axis.get_visible())
     assert _actions(book) == []
 
@@ -1507,7 +1507,7 @@ def test_chart_series_collection_requires_async_load_and_is_integer_indexed():
     assert series[-1].impl.index == 2
     with pytest.raises(KeyError):
         series("Revenue")
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(chart.get_series())
 
 
@@ -1530,7 +1530,7 @@ def test_chart_get_title_reads_from_client():
     chart = sheet.charts[0]
     with pytest.raises(NotImplementedError, match=r"await chart\.get_title\(\)"):
         chart.title
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(chart.get_title())
 
     calls = []
@@ -1574,7 +1574,7 @@ def test_chart_series_sync_getters_and_api_raise_before_write():
             getattr(series, attribute)
     with pytest.raises(NotImplementedError, match="ChartSeries.api"):
         series.api
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(series.get_name())
 
 
@@ -1864,12 +1864,12 @@ def test_note_text_sync_points_at_async(book):
 
 @pytest.mark.skipif(engine != "remote", reason="requires remote engine")
 def test_note_get_text_not_supported_off_lite(book):
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(book.sheets[0]["A1"].note.get_text())
 
 
 def test_note_get_text_base_impl_points_at_lite():
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(Note(base_classes.Note()).get_text())
 
 
@@ -2047,7 +2047,7 @@ def test_shape_get_text(book, reported):
 
 @pytest.mark.skipif(engine != "remote", reason="requires remote engine")
 def test_shape_get_text_not_supported_off_lite(book):
-    with pytest.raises(NotImplementedError, match="only supported in xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="only supported in xlwings Studio"):
         asyncio.run(book.sheets[0].shapes[0].get_text())
 
 
@@ -3551,7 +3551,7 @@ def test_table_add_seeds_show_table_style_flags():
     assert table.show_autofilter is True
 
 
-# Lazy loading: these methods are only supported in xlwings Lite
+# Lazy loading: these methods are only supported in xlwings Studio
 # and should raise NotImplementedError on all other platforms/engines.
 
 
@@ -3578,7 +3578,7 @@ def test_table_add_seeds_show_table_style_flags():
     ],
 )
 def test_range_async_getters_not_supported(book, getter):
-    # Lite-only, like get_value()/get_formula().
+    # xlwings Studio-only, like get_value()/get_formula().
     with pytest.raises(NotImplementedError):
         asyncio.run(getattr(book.sheets[0].range("A1"), getter)())
 
@@ -3657,7 +3657,7 @@ def test_range_visibility_getters_pass_through(book, axis, key, reported):
 @pytest.mark.skipif(engine != "remote", reason="requires remote engine")
 @pytest.mark.parametrize("axis", ["rows", "columns"])
 def test_range_visibility_getters_require_xlwings_lite(book, axis):
-    with pytest.raises(NotImplementedError, match="xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="xlwings Studio"):
         asyncio.run(getattr(book.sheets[0]["A1"], axis).get_hidden())
 
 
@@ -4784,10 +4784,10 @@ def test_alignment_async_getters(book, getter, key, js_value, expected):
     "getter", ["get_horizontal_alignment", "get_vertical_alignment"]
 )
 def test_alignment_async_getters_require_lite(book, getter):
-    # Without the mock, _get_range_data raises the Lite-only error off-Emscripten
+    # Without the mock, _get_range_data raises the xlwings Studio-only error off-Emscripten
     with pytest.raises(
         NotImplementedError,
-        match=re.escape(f"{getter}() is only supported in xlwings Lite"),
+        match=re.escape(f"{getter}() is only supported in xlwings Studio"),
     ):
         asyncio.run(getattr(book.sheets[0].range("A1"), getter)())
 

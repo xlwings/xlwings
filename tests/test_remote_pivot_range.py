@@ -1,4 +1,4 @@
-"""PivotTable ranges are fetched from Excel in xlwings Lite."""
+"""PivotTable ranges are fetched from Excel in xlwings Studio."""
 
 import asyncio
 import sys
@@ -72,9 +72,9 @@ def test_pivot_range_properties_direct_to_async_getters():
 
 def test_pivot_range_reads_require_xlwings_lite():
     pivot = book().sheets[0].pivot_tables[0]
-    with pytest.raises(NotImplementedError, match="require xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="require xlwings Studio"):
         asyncio.run(pivot.get_range())
-    with pytest.raises(NotImplementedError, match="require xlwings Lite"):
+    with pytest.raises(NotImplementedError, match="require xlwings Studio"):
         asyncio.run(pivot.get_data_body_range())
 
 
