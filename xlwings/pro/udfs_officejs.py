@@ -20,7 +20,6 @@ import inspect
 import logging
 import os
 import re
-import types
 import warnings
 from functools import wraps
 from pathlib import Path
@@ -31,7 +30,6 @@ from typing import (
     Callable,
     Literal,
     TypeVar,
-    Union,
     get_args,
     get_origin,
     get_type_hints,
@@ -44,11 +42,15 @@ import xlwings as xw
 
 from .. import (
     CustomFunctionResult,
-    ObjectHandle,
     WithScript,
     XlwingsError,
     __version__,
     conversion,
+)
+from ..utils import (
+    extract_type_and_annotations,
+    hint_allows_none,
+    unwrap_optional_hint as _unwrap_optional_hint,
 )
 from . import object_handles
 
@@ -77,19 +79,6 @@ def register_injectable_typehint(type_hint) -> None:
     excluded from the Excel-facing signature and may be placed anywhere in the signature.
     """
     _injectable_typehints.add(type_hint)
-
-
-def _unwrap_optional_hint(hint):
-    """Return X for Optional[X] / X | None, otherwise the hint unchanged.
-
-    Restricted to unions on purpose: unwrapping any generic would turn
-    `list[int]` into `int`.
-    """
-    union_types = {Union, types.UnionType}
-    if get_origin(hint) not in union_types:
-        return hint
-    members = [arg for arg in get_args(hint) if arg is not type(None)]
-    return members[0] if len(members) == 1 else hint
 
 
 def is_injectable_typehint(type_hint) -> bool:
@@ -161,47 +150,21 @@ def check_bool(kw, default, **func_kwargs):
     return default
 
 
-def extract_type_and_annotations(type_hint):
-    """Extracts only the top-level type, i.e., list for type_hint=list[list[int]]
-    so that the ValueAccessor doesn't have to register all possibilities of nested types
-    TODO: it would, however, be great to make list[list[dt.datetime]] work as well as
-    use list[list] as equivalent to ndim=2
-    """
-    origin = get_origin(type_hint)
-    if origin is Annotated:
-        base_type, *annotations = get_args(type_hint)
-        top_level_type = get_origin(base_type) or base_type
-        # ObjectHandle[T] (i.e. Annotated[T, ObjectHandle]) marks an object handle while
-        # keeping T as the type seen by editors/type checkers. Convert via the object
-        # cache (registered for `object`), not via T's own converter.
-        if ObjectHandle in annotations:
-            top_level_type = object
-        # Only the dict-style annotations carry conversion options; drop markers such as
-        # ObjectHandle so downstream code can assume annotations are option dicts.
-        annotations = [a for a in annotations if isinstance(a, dict)]
-    else:
-        top_level_type = origin or type_hint
-        annotations = []
-    # A bare ObjectHandle (e.g. `-> ObjectHandle`) is an alias for `object`, i.e. it's
-    # converted via the object cache.
-    if top_level_type is ObjectHandle:
-        top_level_type = object
-    return top_level_type, annotations
-
-
 def extract_enum_descriptor(type_hint, func_name, param_name):
     """If type_hint is Literal[...] (optionally wrapped in Annotated[..., {"tooltips":
-    ...}]), return a descriptor dict for an Office.js custom-function enum. Otherwise
-    None.
+    ...}] or Optional / | None), return a descriptor dict for an Office.js
+    custom-function enum. Otherwise None.
 
     Descriptor shape:
         {"id": str, "type": "string"|"number", "values": list,
          "tooltips": dict[value, str]}
     """
+    type_hint = _unwrap_optional_hint(type_hint)
     base = type_hint
     companion = {}
     if get_origin(type_hint) is Annotated:
         base, *annotations = get_args(type_hint)
+        base = _unwrap_optional_hint(base)
         for ann in annotations:
             if isinstance(ann, dict):
                 companion = ann
@@ -345,6 +308,7 @@ def xlfunc(f: _F | None = None, **kwargs: Any) -> _F | Callable[[_F], _F]:
                     type_hints["return"]
                 )
                 xlf["ret"]["options"]["convert"] = type_hint
+                xlf["ret"]["allow_none"] = hint_allows_none(type_hints["return"])
                 if annotations:
                     xlf["ret"]["options"].update(annotations[0])
 
@@ -401,6 +365,8 @@ def xlret(convert: Any = None, **kwargs: Any) -> Callable[[_F], _F]:
     def inner(f: _F) -> _F:
         xlf = xlfunc(f).__xlfunc__
         xlr = xlf["ret"]
+        if "convert" in kwargs:
+            xlr.pop("allow_none", None)
         xlr["options"].update(kwargs)
         return f
 
@@ -504,6 +470,8 @@ date_format_language_map = {
 
 async def convert(result, ret_info, data):
     options = ret_info["options"].copy()
+    if result is None and ret_info.get("allow_none"):
+        options["convert"] = None
     date_format = (
         options.get("date_format")  # @ret decorator
         or os.getenv("XLWINGS_DATE_FORMAT")  # env var

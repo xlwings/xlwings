@@ -19,12 +19,9 @@ from importlib import (
 )
 from random import random
 from typing import (
-    Annotated,
     Any,
     Callable,
     TypeVar,
-    get_args,
-    get_origin,
     get_type_hints,
 )
 
@@ -37,7 +34,13 @@ from win32com.client import Dispatch
 import xlwings
 
 from . import Book, LicenseError, Range, __pro__, apps, conversion
-from .utils import VBAWriter, exception, read_config_sheet
+from .utils import (
+    VBAWriter,
+    exception,
+    extract_type_and_annotations,
+    hint_allows_none,
+    read_config_sheet,
+)
 
 logger = logging.getLogger(__name__)
 cache = {}
@@ -139,20 +142,6 @@ def check_bool(kw, default, **func_kwargs):
     return default
 
 
-def extract_type_and_annotations(type_hint):
-    """Extracts only the top-level type, i.e., list for type_hint=list[list[int]]
-    so that the ValueAccessor doesn't have to register all possibilities of nested types
-    """
-    origin = get_origin(type_hint)
-    if origin is Annotated:
-        base_type, *annotations = get_args(type_hint)
-        top_level_type = get_origin(base_type) or base_type
-        return top_level_type, annotations
-    else:
-        top_level_type = origin or type_hint
-        return top_level_type, []
-
-
 def xlfunc(f: _F | None = None, **kwargs: Any) -> _F | Callable[[_F], _F]:
     def inner(f: _F) -> _F:
         if not hasattr(f, "__xlfunc__"):
@@ -212,6 +201,7 @@ def xlfunc(f: _F | None = None, **kwargs: Any) -> _F | Callable[[_F], _F]:
                     type_hints["return"]
                 )
                 xlf["ret"]["options"]["convert"] = type_hint
+                xlf["ret"]["allow_none"] = hint_allows_none(type_hints["return"])
                 if annotations:
                     xlf["ret"]["options"].update(annotations[0])
         f.__xlfunc__["category"] = get_category(**kwargs)
@@ -247,6 +237,8 @@ def xlret(convert: Any = None, **kwargs: Any) -> Callable[[_F], _F]:
     def inner(f: _F) -> _F:
         xlf = xlfunc(f).__xlfunc__
         xlr = xlf["ret"]
+        if "convert" in kwargs:
+            xlr.pop("allow_none", None)
         xlr["options"].update(kwargs)
         return f
 
@@ -564,7 +556,10 @@ def call_udf(module_name, func_name, args, this_workbook=None, caller=None):
         else:
             ret = func(*args)
 
-    xl_result = conversion.write(ret, None, ret_info["options"])
+    ret_options = ret_info["options"]
+    if ret is None and ret_info.get("allow_none"):
+        ret_options = {**ret_options, "convert": None}
+    xl_result = conversion.write(ret, None, ret_options)
 
     if is_dynamic_array:
         current_size = (len(xw_caller.rows), len(xw_caller.columns))

@@ -566,3 +566,50 @@ async def test_object_handle_argument_resolves_to_wrapped_object():
         module,
     )
     assert result == [[3, 1]]  # (3 rows, 1 col)
+
+
+@pytest.mark.anyio
+async def test_object_handle_with_union_type_hints():
+    from xlwings.server import custom_functions_call, func
+
+    @func
+    async def view(obj: object, key: str | None = None):
+        return f"{type(obj).__name__}:{key}"
+
+    @func
+    async def consume_optional(
+        df: xw.CachedObject[pd.DataFrame] | None = None,
+    ) -> xw.ObjectHandle[pd.DataFrame] | None:
+        return df
+
+    module = types.ModuleType("_oh_test_module_union")
+    module.view = view
+    module.consume_optional = consume_optional
+
+    _, key = _write(pd.DataFrame({"a": [1, 2]}))
+    base_data = {
+        "version": xw.__version__,
+        "client": "Office.js",
+        "runtime": "1.4",
+    }
+
+    assert await custom_functions_call(
+        {**base_data, "func_name": "view", "args": [[[key]], [["col"]]]},
+        module,
+    ) == [["DataFrame:col"]]
+    assert await custom_functions_call(
+        {**base_data, "func_name": "view", "args": [[[key]], [[None]]]},
+        module,
+    ) == [["DataFrame:None"]]
+
+    # Optional ObjectHandle arg/return: None passes through without raising,
+    # while a valid handle round-trips as an Entity.
+    assert await custom_functions_call(
+        {**base_data, "func_name": "consume_optional", "args": [[[None]]]},
+        module,
+    ) == [[""]]
+    entity_result = await custom_functions_call(
+        {**base_data, "func_name": "consume_optional", "args": [[[key]]]},
+        module,
+    )
+    assert entity_result[0][0]["type"] == "Entity"

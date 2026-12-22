@@ -524,3 +524,160 @@ async def stream():
 
     assert len(results) == 1
     assert "WithScript is not supported in streaming functions" in results[0][0][0]
+
+
+# --- Union type hints (GH #2586) ---
+
+
+@pytest.mark.parametrize(
+    "hint, arg_value, expected",
+    [
+        ("str | None", [["hello"]], "hello"),
+        ("str | None", [[None]], ""),
+        ("Optional[str]", [["hello"]], "hello"),
+        ("Union[str, None]", [[None]], ""),
+        ("int | str", [[42]], 42),
+        ("int | str", [["abc"]], "abc"),
+        ("Union[int, str]", [["abc"]], "abc"),
+        ("int | str | None", [[None]], ""),
+        ("Annotated[str | None, {'doc': 'k'}]", [["x"]], "x"),
+        ("Annotated[str, {'doc': 'k'}] | None", [["x"]], "x"),
+    ],
+)
+def test_union_type_hint_arguments(monkeypatch, hint, arg_value, expected):
+    import anyio
+
+    module = make_module(
+        monkeypatch,
+        f"union_arg_{abs(hash((hint, str(arg_value))))}",
+        f"""
+from typing import Annotated, Optional, Union
+from xlwings.server import func
+
+@func
+async def echo(key: {hint}):
+    return key
+""",
+    )
+
+    assert anyio.run(call, module, "echo", [arg_value]) == [[expected]]
+
+
+def test_union_type_hint_dataframe_and_annotated_options(monkeypatch):
+    import anyio
+
+    module = make_module(
+        monkeypatch,
+        "union_df_arg",
+        """
+from typing import Annotated
+import pandas as pd
+from xlwings.server import func
+
+@func
+def sum_col(df: Annotated[pd.DataFrame | None, {"index": False}] = None):
+    if df is None:
+        return "empty"
+    return int(df["a"].sum())
+""",
+    )
+
+    assert anyio.run(call, module, "sum_col", [[["a"], [1], [2]]]) == [[3]]
+    assert anyio.run(call, module, "sum_col", [[[None]]]) == [["empty"]]
+
+
+def test_union_type_hint_optional_literal_enum(monkeypatch):
+    import anyio
+
+    module = make_module(
+        monkeypatch,
+        "union_literal_enum",
+        """
+from typing import Literal
+from xlwings.server import func
+
+@func
+def pick(mode: Literal["fast", "accurate"] | None = None, other: Literal["a", "b"] | int = 1):
+    return f"{mode}|{other}"
+""",
+    )
+
+    meta = custom_functions_meta(module)
+    params = meta["functions"][0]["parameters"]
+    assert params[0]["customEnumId"] == "PICK.MODE"
+    assert params[0]["optional"] is True
+    assert "customEnumId" not in params[1]
+    assert anyio.run(call, module, "pick", [[["fast"]], [[2]]]) == [["fast|2"]]
+    assert anyio.run(call, module, "pick", [[[None]], [["a"]]]) == [["None|a"]]
+
+
+@pytest.mark.parametrize(
+    "ret_hint, body, expected",
+    [
+        ("str | None", "return 'ok'", [["ok"]]),
+        ("str | None", "return None", [[""]]),
+        ("None", "return None", [[""]]),
+        ("int | str", "return 7", [[7]]),
+        (
+            "pd.DataFrame | None",
+            "return pd.DataFrame({'a': [1]})",
+            [["", "a"], [0, 1]],
+        ),
+        ("pd.DataFrame | None", "return None", [[""]]),
+        (
+            "pd.DataFrame | str",
+            "return pd.DataFrame({'a': [2]})",
+            [["", "a"], [0, 2]],
+        ),
+        ("pd.DataFrame | str", "return 'fallback'", [["fallback"]]),
+    ],
+)
+def test_union_type_hint_return_values(monkeypatch, ret_hint, body, expected):
+    import anyio
+
+    module = make_module(
+        monkeypatch,
+        f"union_ret_{abs(hash((ret_hint, body)))}",
+        f"""
+import pandas as pd
+from xlwings.server import func
+
+@func
+def compute() -> {ret_hint}:
+    {body}
+""",
+    )
+
+    assert anyio.run(call, module, "compute", []) == expected
+
+
+def test_classic_udf_union_type_hints():
+    import datetime as dt
+
+    import pandas as pd
+
+    import xlwings as xw
+    from xlwings import conversion
+    from xlwings.udfs import xlfunc
+
+    @xlfunc
+    def fn(
+        key: str | None,
+        mixed: int | str,
+        when: dt.date | None,
+        df: pd.DataFrame | None = None,
+    ) -> pd.DataFrame | None:
+        return df
+
+    args_info = fn.__xlfunc__["args"]
+    assert args_info[0]["options"]["convert"] is str
+    assert args_info[1]["options"]["convert"] is None
+    assert "convert" not in args_info[2]["options"]
+    assert args_info[3]["options"]["convert"] is pd.DataFrame
+    assert fn.__xlfunc__["ret"]["options"]["convert"] is pd.DataFrame
+    assert fn.__xlfunc__["ret"]["allow_none"] is True
+
+    # Reading via the extracted options must not raise on types.UnionType
+    assert conversion.read(None, "abc", args_info[0]["options"]) == "abc"
+    assert conversion.read(None, 123, args_info[1]["options"]) == 123
+    assert xw.__version__  # sanity import check

@@ -6,9 +6,11 @@ import subprocess
 import sys
 import tempfile
 import traceback
+import types
 import uuid
 from functools import lru_cache, total_ordering
 from pathlib import Path
+from typing import Annotated, Union, get_args, get_origin
 
 from .constants import MAX_COLUMNS, MAX_ROWS
 
@@ -816,3 +818,64 @@ def determine_columns_or_rows(address):
         return "rows"
     elif start.isalpha() and end.isalpha():
         return "columns"
+
+
+UNION_TYPES = {Union, types.UnionType}
+
+
+def unwrap_optional_hint(hint):
+    """Return X for Optional[X] / X | None, otherwise the hint unchanged.
+
+    Restricted to unions on purpose: unwrapping any generic would turn
+    `list[int]` into `int`.
+    """
+    if get_origin(hint) not in UNION_TYPES:
+        return hint
+    members = [arg for arg in get_args(hint) if arg is not type(None)]
+    return members[0] if len(members) == 1 else hint
+
+
+def hint_allows_none(hint):
+    """Return True if the type hint accepts None (e.g. None, X | None, Optional[X])."""
+    if get_origin(hint) in UNION_TYPES:
+        return any(hint_allows_none(arg) for arg in get_args(hint))
+    if get_origin(hint) is Annotated:
+        return hint_allows_none(get_args(hint)[0])
+    return hint is type(None)
+
+
+def extract_type_and_annotations(type_hint):
+    """Extracts only the top-level type, i.e., list for type_hint=list[list[int]]
+    so that the ValueAccessor doesn't have to register all possibilities of nested types.
+    """
+    type_hint = unwrap_optional_hint(type_hint)
+    origin = get_origin(type_hint)
+    if origin is Annotated:
+        base_type, *annotations = get_args(type_hint)
+        base_type = unwrap_optional_hint(base_type)
+        base_origin = get_origin(base_type)
+        # ObjectHandle[T] (i.e. Annotated[T, ObjectHandle]) marks an object handle while
+        # keeping T as the type seen by editors/type checkers. Convert via the object
+        # cache (registered for `object`), not via T's own converter.
+        if xlwings.ObjectHandle in annotations:
+            top_level_type = object
+        elif base_origin in UNION_TYPES:
+            top_level_type = None
+        else:
+            top_level_type = base_origin or base_type
+        # Only the dict-style annotations carry conversion options; drop markers such as
+        # ObjectHandle so downstream code can assume annotations are option dicts.
+        annotations = [a for a in annotations if isinstance(a, dict)]
+    elif origin in UNION_TYPES:
+        top_level_type = None
+        annotations = []
+    else:
+        top_level_type = origin or type_hint
+        annotations = []
+    # A bare ObjectHandle (e.g. `-> ObjectHandle`) is an alias for `object`, i.e. it's
+    # converted via the object cache.
+    if top_level_type is xlwings.ObjectHandle:
+        top_level_type = object
+    elif top_level_type is type(None):
+        top_level_type = None
+    return top_level_type, annotations
