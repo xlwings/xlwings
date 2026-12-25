@@ -1281,6 +1281,11 @@ _CONDITIONAL_FORMAT_ICON_SET_FROM_XL = {
 
 
 class Range(base_classes.Range):
+    # An edit through one range can move or resize other COM ranges. Refresh
+    # their coordinates on the next read without tracking every open range.
+    _edit_version = 0
+    _coords_version = None
+
     def __init__(self, xl):
         if isinstance(xl, tuple):
             self._coords = xl
@@ -1298,13 +1303,17 @@ class Range(base_classes.Range):
                     xl_sheet.Cells(row, col),
                     xl_sheet.Cells(row + nrows - 1, col + ncols - 1),
                 )
+                self._coords_version = Range._edit_version
             else:
                 self._xl = None
         return self._xl
 
     @property
     def coords(self):
-        if self._coords is missing:
+        if self._coords is missing or (
+            self._coords_version is not None
+            and self._coords_version != Range._edit_version
+        ):
             self._coords = (
                 self.xl.Worksheet,
                 self.xl.Row,
@@ -1312,6 +1321,7 @@ class Range(base_classes.Range):
                 self.xl.Rows.Count,
                 self.xl.Columns.Count,
             )
+            self._coords_version = Range._edit_version
         return self._coords
 
     @property
@@ -1687,6 +1697,7 @@ class Range(base_classes.Range):
             "format_from_right_or_below": InsertFormatOrigin.xlFormatFromRightOrBelow,
         }
         self.xl.Insert(Shift=shifts[shift], CopyOrigin=copy_origins[copy_origin])
+        Range._edit_version += 1
 
     def delete(self, shift=None):
         shifts = {
@@ -1695,6 +1706,7 @@ class Range(base_classes.Range):
             None: None,
         }
         self.xl.Delete(Shift=shifts[shift])
+        Range._edit_version += 1
 
     def copy(self, destination=None):
         self.xl.Copy(Destination=destination.api if destination else None)
