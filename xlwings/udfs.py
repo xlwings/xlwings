@@ -751,7 +751,7 @@ def import_udfs(module_names, xl_workbook):
     )
 
     if __pro__:
-        for module_name in module_names:
+        for module_name in list(module_names):
             sheet_config = read_config_sheet(
                 Book(impl=xlwings._xlwindows.Book(Dispatch(xl_workbook)))
             )
