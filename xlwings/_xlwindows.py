@@ -3,6 +3,7 @@ import locale
 import os
 import subprocess
 import sys
+from decimal import Decimal
 from shlex import split
 
 # Hack to find pythoncom.dll - needed for some distribution/setups (includes seemingly
@@ -494,6 +495,12 @@ class Engine:
             return float(x)
         elif x is None:
             return ""
+        elif type(x) is Decimal:
+            # pywin32 selects VT_CY by type name, so subclasses can behave differently.
+            raise TypeError(
+                "Writing a Decimal to Excel would convert it to currency. "
+                "Convert it to float or str explicitly before writing."
+            )
         else:
             return x
 
