@@ -167,7 +167,8 @@ if pd:
             else:
                 df.columns = pd.Index(range(len(df.columns)))
 
-            series = df.squeeze()
+            # Keep the row axis when there is just one value in the Series.
+            series = df.squeeze(axis="columns") if len(df.columns) == 1 else df.squeeze()
 
             if not header:
                 series.name = None

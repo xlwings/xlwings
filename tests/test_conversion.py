@@ -207,6 +207,26 @@ class TestNumpy(TestBase):
 
 
 @unittest.skipIf(pd is None, "pandas missing")
+class TestPandasSeriesConverter(unittest.TestCase):
+    def test_single_value(self):
+        from xlwings.conversion.pandas_conv import PandasSeriesConverter
+
+        series = PandasSeriesConverter.read_value(
+            [[1.0]], {"index": False, "header": False}
+        )
+        assert_series_equal(series, pd.Series([1.0]))
+
+    def test_one_row_with_named_index(self):
+        from xlwings.conversion.pandas_conv import PandasSeriesConverter
+
+        series = PandasSeriesConverter.read_value(
+            [["id", "score"], ["A", 1.0]], {"index": True, "header": True}
+        )
+        expected = pd.Series([1.0], index=pd.Index(["A"], name="id"), name="score")
+        assert_series_equal(series, expected)
+
+
+@unittest.skipIf(pd is None, "pandas missing")
 class TestPandas(TestBase):
     def test_dataframe_1(self):
         df_expected = pd.DataFrame(
