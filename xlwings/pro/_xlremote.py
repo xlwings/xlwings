@@ -37,6 +37,7 @@ from .. import (
     base_classes,
     utils,
 )
+from .._names import sheet_name_prefix as _sheet_name_prefix
 from ..constants import MAX_COLUMNS, MAX_ROWS
 
 # Private marker set on a sheet's api dict once its cell values have been loaded
@@ -3030,15 +3031,6 @@ class Pictures(Collection, base_classes.Pictures):
             }
         )
         return Picture(self.parent, len(self.parent.api["pictures"]))
-
-
-def _sheet_name_prefix(name):
-    # Quote punctuation, spaces, numeric names, and cell-reference-like names.
-    if re.fullmatch(r"[^\W\d][\w.]*", name) and not re.fullmatch(
-        r"[A-Za-z]{1,3}[1-9][0-9]*|[Rr][0-9]+[Cc][0-9]+", name
-    ):
-        return name
-    return "'" + name.replace("'", "''") + "'"
 
 
 # Tokenize only what a sheet rename needs. Strings, external qualifiers and

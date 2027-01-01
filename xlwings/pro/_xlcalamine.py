@@ -27,6 +27,7 @@ except ImportError:
 from xlwings import xlwingslib
 
 from .. import NoSuchObjectError, base_classes, utils
+from .._names import NameIndex, sheet_name_prefix
 
 MAX_ROWS = 1_048_576
 MAX_COLUMNS = 16_384
@@ -152,12 +153,13 @@ class Books(base_classes.Books):
         sheet_names = xlwingslib.get_sheet_names(filename)
         names = []
         for name, ref in xlwingslib.get_defined_names(filename):
-            if ref.split("!")[0].strip("'") in sheet_names:
+            sheet_name, address = NameIndex.split_name(ref)
+            if sheet_name in sheet_names:
                 names.append(
                     {
                         "name": name,
-                        "sheet_index": sheet_names.index(ref.split("!")[0].strip("'")),
-                        "address": ref.split("!")[1],
+                        "sheet_index": sheet_names.index(sheet_name),
+                        "address": address,
                         "book_scope": True,  # TODO: not provided by calamine
                     }
                 )
@@ -517,8 +519,7 @@ class Name(base_classes.Name):
     @property
     def refers_to(self):
         sheet_name = self.parent.sheets(self.api["sheet_index"] + 1).name
-        sheet_name = f"'{sheet_name}'" if " " in sheet_name else sheet_name
-        return f"={sheet_name}!{self.api['address']}"
+        return f"={sheet_name_prefix(sheet_name)}!{self.api['address']}"
 
     @property
     def refers_to_range(self):
