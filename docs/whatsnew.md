@@ -2,6 +2,10 @@
 
 For more details, check out the linked pull requests under [GitHub Releases](https://github.com/xlwings/xlwings/releases).
 
+## Unreleased
+
+- xlwings Reader: Bug fix: `book.names` now includes defined names that refer to a worksheet whose name contains an apostrophe, e.g. `Bob's data`. Before, such names were dropped, so `book.names` could come back empty.
+
 ## v0.37.17 (Dec 9, 2026)
 
 - "xlwings Lite" is now called "xlwings Studio". Error messages and docstrings use the new name.

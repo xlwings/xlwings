@@ -1,5 +1,21 @@
 """Index tracking for engines with lazy native name references."""
 
+import re
+
+
+def sheet_name_prefix(name):
+    """Quote a sheet name for use in a formula reference when Excel requires it.
+
+    Sheet names that aren't a plain identifier-like name (spaces, punctuation
+    such as an apostrophe, numeric names, cell-reference-like names) are wrapped
+    in single quotes, with embedded apostrophes doubled.
+    """
+    if re.fullmatch(r"[^\W\d][\w.]*", name) and not re.fullmatch(
+        r"[A-Za-z]{1,3}[1-9][0-9]*|[Rr][0-9]+[Cc][0-9]+", name
+    ):
+        return name
+    return "'" + name.replace("'", "''") + "'"
+
 
 class NameIndex:
     def __init__(self, index, name, sheet_names=()):
